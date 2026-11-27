@@ -334,6 +334,25 @@ class WizardData {
       d.selectedSkinTone = (a['skin'] as String?) ?? '';
       d.selectedOutfit = (a['outfit'] as String?) ?? '';
     }
+    // The hero's and pets' pictures. [toJson] has always written these; they
+    // were never read back, so a restored hero came back as a blank circle.
+    try {
+      if (json['generated_avatar'] is Map) {
+        d.generatedAvatar = GeneratedAvatar.fromJson(
+          Map<String, dynamic>.from(json['generated_avatar'] as Map),
+        );
+      }
+      if (json['petAvatars'] is Map) {
+        d.petAvatars = (json['petAvatars'] as Map).map(
+          (k, v) => MapEntry(
+            k as String,
+            GeneratedAvatar.fromJson(Map<String, dynamic>.from(v as Map)),
+          ),
+        );
+      }
+    } catch (_) {
+      // A picture that will not load is not worth losing the hero over.
+    }
     d.customAvatarPath = json['customAvatarPath'] as String?;
     d.selectedCharacterAssetPath =
         json['selectedCharacterAssetPath'] as String?;

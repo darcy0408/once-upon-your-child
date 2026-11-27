@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:story_weaver_app/models/generated_avatar.dart';
 import 'package:story_weaver_app/models/wizard_data.dart';
 import 'package:story_weaver_app/screens/wizard_steps/wizard_data_mapper.dart';
 import 'package:story_weaver_app/services/local_data_eraser.dart';
@@ -30,6 +31,30 @@ void main() {
     expect(kept!.backendStoryId, 'server-1');
     expect(kept.wizardData.characterName, 'Mira');
     expect(kept.wizardData.characterAge, 8);
+  });
+
+  test("the hero's picture comes back with the choices", () async {
+    final avatar = GeneratedAvatar(
+      id: 'avatar-1',
+      imageBase64: 'assets/characters/girl_07.webp',
+      seed: 'seed-1',
+      style: 'pixar',
+      attributes: const {'hair_style': 'braid'},
+      generatedAt: DateTime.utc(2026, 11, 27),
+    );
+    await store.save(
+      localStoryId: 'local-pic',
+      backendStoryId: 'server-pic',
+      wizardData: _wizard()..generatedAvatar = avatar,
+    );
+
+    final kept = await store.load('local-pic');
+
+    expect(kept!.wizardData.generatedAvatar, isNotNull);
+    expect(
+      kept.wizardData.generatedAvatar!.toJson(),
+      avatar.toJson(),
+    );
   });
 
   test('nothing kept means nothing loaded', () async {

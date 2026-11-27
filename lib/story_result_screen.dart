@@ -4188,15 +4188,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     required AgeBandThemeData band,
     required bool isSprout,
   }) {
+    // "What happens next?" lives in the action bar under the book, where it
+    // is on screen without scrolling inside the last page.
     final ctas = <_EndCta>[];
-    if (_canContinueStory) {
-      ctas.add(_EndCta(
-        label: 'What happens next?',
-        shortLabel: 'What next?',
-        icon: Icons.arrow_circle_right_rounded,
-        onTap: _startNextStory,
-      ));
-    }
     if (widget.wizardData != null) {
       ctas.add(_EndCta(
         label: widget.characterName != null
@@ -5333,6 +5327,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 onUnlockIllustrations: () =>
                     _showIllustrationUnlockSheet(context),
                 onTellMeAnother: _createAnotherStory,
+                onWhatHappensNext: _canContinueStory ? _startNextStory : null,
                 onReread: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -5378,6 +5373,10 @@ class _PostStoryActionBar extends StatelessWidget {
   final bool hasExplicitlyRated;
   final VoidCallback onUnlockIllustrations;
   final VoidCallback onTellMeAnother;
+
+  /// "What happens next?" — carries this story on. Null when it cannot be
+  /// continued (superhero, Pick a Path, or a story with nothing kept).
+  final VoidCallback? onWhatHappensNext;
   final VoidCallback onReread;
   final VoidCallback? onSave; // null when already saved
   final VoidCallback onShare;
@@ -5396,6 +5395,7 @@ class _PostStoryActionBar extends StatelessWidget {
     required this.hasExplicitlyRated,
     required this.onUnlockIllustrations,
     required this.onTellMeAnother,
+    this.onWhatHappensNext,
     required this.onReread,
     required this.onSave,
     required this.onShare,
@@ -5553,6 +5553,36 @@ class _PostStoryActionBar extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 8),
+            ],
+            // "What happens next?" — the first thing offered once the story
+            // is finished, above the new-story button. Not shown mid-story.
+            if (onWhatHappensNext != null && isOnEndPage) ...[
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('what_happens_next_button'),
+                  onPressed: onWhatHappensNext,
+                  icon: Icon(Icons.arrow_circle_right_rounded,
+                      size: primaryCtaFontSize + 6),
+                  label: Text(
+                    'What happens next?',
+                    style: TextStyle(
+                      fontSize: primaryCtaFontSize,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: band.uiFontFamily,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFD54F),
+                    foregroundColor: const Color(0xFF2A1048),
+                    padding: EdgeInsets.symmetric(
+                        vertical: primaryCtaVerticalPadding),
+                    shape: const StadiumBorder(),
+                    elevation: 4,
+                  ),
+                ),
               ),
               const SizedBox(height: 8),
             ],
