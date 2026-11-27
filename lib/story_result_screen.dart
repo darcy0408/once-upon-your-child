@@ -37,6 +37,7 @@ import 'models.dart';
 import 'therapeutic_focus_options.dart';
 import 'services/progression_service.dart';
 import 'services/companion_unlock_service.dart';
+import 'services/story_sequel_store.dart';
 import 'widgets/companion_arrival_card.dart';
 import 'services/achievement_service.dart';
 import 'config/environment.dart';
@@ -103,6 +104,10 @@ class StoryResultScreen extends ConsumerStatefulWidget {
   final List<dynamic>? companionCharacters;
   final String? customElements;
   final WizardData? wizardData;
+
+  /// The server's id for this story, when it was just written. Lets
+  /// "What happens next" ask for a story that carries on from this one.
+  final String? backendStoryId;
 
   /// Base64-encoded cover illustration restored from a saved story. When set,
   /// the cover renders directly without contacting the backend.
@@ -181,6 +186,7 @@ class StoryResultScreen extends ConsumerStatefulWidget {
     this.companionCharacters,
     this.customElements,
     this.wizardData,
+    this.backendStoryId,
     this.persistedCoverImageBase64,
     this.persistedPageIllustrationsJson,
     this.sagaNextHook,
@@ -743,6 +749,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     _loadCachedColoringPages();
     _decodeInlineIllustrations();
     _restoreReadingProgress();
+    _restoreSequelContext();
     _loadQualityData();
     if (widget.trackStoryCreation) {
       _trackStoryCreation(); // Track that user created a story, check for unlocks
@@ -2241,6 +2248,14 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           // story still offers the "Why this story? 💛" disclosure.
           ..practiced = widget.practicedFocus;
         await _offlineService.saveStory(storyLocal);
+        final backendStoryId = widget.backendStoryId;
+        if (backendStoryId != null && widget.wizardData != null) {
+          await _sequelStore.save(
+            localStoryId: storyLocal.identifier,
+            backendStoryId: backendStoryId,
+            wizardData: widget.wizardData!,
+          );
+        }
         // saveStory assigns a millisecond-timestamp storyId in-place when the
         // incoming record has none — capture it so _toggleFavorite (and any
         // other post-save action) can act on the new local row.
@@ -2267,6 +2282,54 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     }
 
     if (!silent && mounted) _showGoldenTicketAnimation();
+  }
+
+  // "What happens next". A story that was just written carries its own
+  // choices and server id on the widget; a saved story re-opened later gets
+  // them back from [StorySequelStore].
+  static const StorySequelStore _sequelStore = StorySequelStore();
+  StorySequelContext? _restoredSequelContext;
+
+  WizardData? get _sequelWizardData =>
+      widget.wizardData ?? _restoredSequelContext?.wizardData;
+
+  String? get _sequelStoryId =>
+      widget.backendStoryId ?? _restoredSequelContext?.backendStoryId;
+
+  /// Superhero stories carry on through their saga, and Pick a Path through
+  /// its chapters, so the button is for ordinary stories only.
+  bool get _canContinueStory {
+    final wizard = _sequelWizardData;
+    final storyId = _sequelStoryId;
+    if (wizard == null || storyId == null || storyId.isEmpty) return false;
+    if (widget.isInteractive ?? false) return false;
+    if (wizard.selectedScenario == 'superhero') return false;
+    return true;
+  }
+
+  Future<void> _restoreSequelContext() async {
+    final id = widget.storyId;
+    if (id == null || widget.wizardData != null) return;
+    final restored = await _sequelStore.load(id);
+    if (restored != null && mounted) {
+      setState(() => _restoredSequelContext = restored);
+    }
+  }
+
+  void _startNextStory() {
+    final wizard = _sequelWizardData;
+    final storyId = _sequelStoryId;
+    if (wizard == null || storyId == null) return;
+    _trackResultAction('what_happens_next_requested');
+    final clone = wizard.clone()
+      ..sequelOfStoryId = storyId
+      ..sequelOfTitle = widget.title;
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+      builder: (_) => WizardStoryScreen(
+        initialStep: 1,
+        initialWizardData: clone,
+      ),
+    ));
   }
 
   bool _refreshingSavedArt = false;
@@ -4126,6 +4189,14 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     required bool isSprout,
   }) {
     final ctas = <_EndCta>[];
+    if (_canContinueStory) {
+      ctas.add(_EndCta(
+        label: 'What happens next?',
+        shortLabel: 'What next?',
+        icon: Icons.arrow_circle_right_rounded,
+        onTap: _startNextStory,
+      ));
+    }
     if (widget.wizardData != null) {
       ctas.add(_EndCta(
         label: widget.characterName != null
@@ -4135,6 +4206,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         icon: Icons.auto_stories_rounded,
         onTap: () {
           final clone = widget.wizardData!.clone();
+          clone.sequelOfStoryId = null;
+          clone.sequelOfTitle = null;
           clone.selectedScenario = null;
           clone.selectedEmotionChips = [];
           clone.selectedFeeling = null;
@@ -4159,7 +4232,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => WizardStoryScreen(
               initialStep: 1,
-              initialWizardData: widget.wizardData!.clone(),
+              initialWizardData: widget.wizardData!.clone()
+                ..sequelOfStoryId = null
+                ..sequelOfTitle = null,
             ),
           ));
         },

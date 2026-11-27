@@ -782,6 +782,9 @@ class ApiServiceManager {
     // Chunk 4: the picked scene's id and who lives there ({name, what,
     // personality}). Sent as `scenario_id` / `scene_residents`.
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -889,6 +892,7 @@ class ApiServiceManager {
         sensoryPalette: sensoryPalette,
         worldBible: worldBible,
         scenarioId: scenarioId,
+        previousStoryId: previousStoryId,
         sceneResidents: sceneResidents,
         moodPhysics: moodPhysics,
         lifeChallenge: lifeChallenge,
@@ -1174,6 +1178,9 @@ class ApiServiceManager {
     String? sensoryPalette,
     String? worldBible,
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -1300,6 +1307,7 @@ class ApiServiceManager {
           sensoryPalette: sensoryPalette,
           worldBible: worldBible,
           scenarioId: scenarioId,
+          previousStoryId: previousStoryId,
           sceneResidents: sceneResidents,
           moodPhysics: moodPhysics,
           lifeChallenge: lifeChallenge,
@@ -1491,6 +1499,9 @@ class ApiServiceManager {
     String? sensoryPalette,
     String? worldBible,
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -1562,6 +1573,8 @@ class ApiServiceManager {
         'sensoryPalette': sensoryPalette,
       if (worldBible != null && worldBible.isNotEmpty) 'worldBible': worldBible,
       if (scenarioId != null && scenarioId.isNotEmpty) 'scenario_id': scenarioId,
+      if (previousStoryId != null && previousStoryId.isNotEmpty)
+        'previous_story_id': previousStoryId,
       if (sceneResidents != null && sceneResidents.isNotEmpty)
         'scene_residents': sceneResidents,
       if (moodPhysics != null) 'moodPhysics': moodPhysics,

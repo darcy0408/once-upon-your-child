@@ -1126,6 +1126,9 @@ def create_story_blueprint(
             # shape, count by age, field caps) in the task, not trusted here.
             "scenario_id": payload.get("scenario_id"),
             "scene_residents": payload.get("scene_residents"),
+            # "What happens next": the id of this user's own earlier story.
+            # The text is looked up server-side (services/story_sequel.py).
+            "previous_story_id": payload.get("previous_story_id"),
             "custom_elements": payload.get(
                 "customElements", ""
             ),  # NEW: Free-form custom story requests

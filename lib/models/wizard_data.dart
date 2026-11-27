@@ -144,6 +144,12 @@ class WizardData {
   // Creator band (12-14): optional reflection prompt from character creation
   String? characterDesire; // e.g. "What does your character want more than anything?"
 
+  /// "What happens next": the server id and title of the story the next one
+  /// carries on from. Set only by that button, for one story; deliberately
+  /// not in [toJson], so a restored draft never continues a story by surprise.
+  String? sequelOfStoryId;
+  String? sequelOfTitle;
+
   /// Returns a deep copy of this WizardData.
   WizardData clone() {
     final c = WizardData();
@@ -208,6 +214,8 @@ class WizardData {
     c.heroPortraitUrl = heroPortraitUrl;
     c.heroNemesisId = heroNemesisId;
     c.characterDesire = characterDesire;
+    c.sequelOfStoryId = sequelOfStoryId;
+    c.sequelOfTitle = sequelOfTitle;
     return c;
   }
 

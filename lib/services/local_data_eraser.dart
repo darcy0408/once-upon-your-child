@@ -81,6 +81,7 @@ class LocalDataEraser {
     'caregivers_',
     'playback_pos_',
     'story_progress_',
+    'story_next_', // StorySequelStore: hero + choices kept beside a story
   ];
 
   /// Removes every child-PII + cache key from [prefs]. Pure over the injected

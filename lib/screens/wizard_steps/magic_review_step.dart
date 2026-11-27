@@ -663,6 +663,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
             sensoryPalette: requestData['sensoryPalette']?.toString(),
             worldBible: requestData['worldBible']?.toString(),
             scenarioId: requestData['scenario_id']?.toString(),
+            previousStoryId: requestData['previousStoryId']?.toString(),
             sceneResidents: (requestData['scene_residents'] as List?)
                 ?.whereType<Map<String, String>>()
                 .toList(),
@@ -956,6 +957,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                   customElements:
                       requestData['customElements']?.toString() ?? '',
                   wizardData: widget.wizardData,
+                  backendStoryId: result.backendStoryId,
                   sagaNextHook: sagaNextHook,
                   practicedFocus: result.practiced)));
           if (mounted) {
@@ -2318,6 +2320,57 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
     );
   }
 
+  /// Shown above the review when the child tapped "What happens next?" on a
+  /// story. The close button turns it back into an ordinary new story.
+  Widget _buildSequelBanner(WizardData data) {
+    final title = (data.sequelOfTitle ?? '').trim();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Container(
+        key: const Key('sequel_banner'),
+        padding: const EdgeInsets.only(left: 14),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.white38),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.arrow_circle_right_rounded,
+                color: Colors.white, size: 22),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  title.isEmpty
+                      ? 'This story carries on from your last one.'
+                      : 'What happens after “$title”',
+                  maxLines: 2,
+                  softWrap: true,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Make a new story instead',
+              icon: const Icon(Icons.close_rounded, color: Colors.white),
+              onPressed: () => setState(() {
+                data.sequelOfStoryId = null;
+                data.sequelOfTitle = null;
+              }),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildCountdownOverlay(BuildContext context) {
     return Positioned.fill(
       child: IgnorePointer(
@@ -2367,8 +2420,18 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
         Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
 
     Widget wrapCountdown(Widget content) {
-      if (!_showCountdown) return content;
-      return Stack(children: [content, _buildCountdownOverlay(context)]);
+      // "What happens next": say which story this one carries on from, on
+      // every band's version of this screen.
+      final body = (data.sequelOfStoryId != null && !_isGenerating)
+          ? Column(
+              children: [
+                _buildSequelBanner(data),
+                Expanded(child: content),
+              ],
+            )
+          : content;
+      if (!_showCountdown) return body;
+      return Stack(children: [body, _buildCountdownOverlay(context)]);
     }
 
     // Sprout band (ages 2-5) skips the full review — show a single celebration

@@ -35,6 +35,7 @@ from backend.services.scene_residents import (
     normalize_scene_residents,
 )
 from backend.services.story_generation_service import StoryGenerationService
+from backend.services.story_sequel import build_sequel_block
 from backend.services.story_service import (
     AGE_CONSTRAINTS,
     AdvancedStoryEngine,
@@ -2024,6 +2025,9 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
             # None so the legacy prepend below still applies.
             prior_block: str | None = None
             prior_block_prepend = ""
+            sequel_block = build_sequel_block(
+                kwargs.get("previous_story_id"), user_id, character_id
+            )
 
             # Superhero Mode (ages 3-5) short-circuit. Picks a sensible
             # (villain, problem) pair from the compatibility matrix, then
@@ -2208,7 +2212,11 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 # the highest-attention slot of the prompt, ahead of the
                 # persona. Anonymous + first-time characters get an empty
                 # block and the prompt is unchanged.
-                prior_block = _build_prior_adventures_block(character_id)
+                # "What happens next": the earlier story itself takes the
+                # place of the themes-and-names recall, which asks for variety.
+                prior_block = sequel_block or _build_prior_adventures_block(
+                    character_id
+                )
                 scene_line = ""
                 if scene_residents:
                     visited_scene, met_lower = find_prior_scene_visit(
@@ -2252,7 +2260,10 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 # Specialised branches (superhero/bedtime/rhyme/LTR): their
                 # builders don't take the recall block, so it keeps the legacy
                 # prepend placement there.
-                prior_block = _build_prior_adventures_block(character_id)
+                # Superhero stories continue through their own saga record.
+                prior_block = (
+                    sequel_block if superhero_meta is None else ""
+                ) or _build_prior_adventures_block(character_id)
                 prior_block_prepend = prior_block
             if prior_block_prepend:
                 prompt = prior_block_prepend + prompt

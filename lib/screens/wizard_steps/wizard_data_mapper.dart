@@ -324,6 +324,9 @@ class WizardDataMapper {
       'worldBible': worldBible,
       if (scenarioId != null) 'scenario_id': scenarioId,
       if (sceneResidents.isNotEmpty) 'scene_residents': sceneResidents,
+      // "What happens next": the earlier story this one carries on from.
+      if (data.sequelOfStoryId != null && data.sequelOfStoryId!.isNotEmpty)
+        'previousStoryId': data.sequelOfStoryId,
       // Send structured companion data
       'companion_pets': companionsPets,
       'companion_characters': companionsOther,
