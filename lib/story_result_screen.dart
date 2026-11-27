@@ -757,10 +757,11 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       _maybeStartPerPagePrefetcher();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Auto-save Sprout-band stories. We use the age-band helper rather than
-      // a raw age comparison because widget.characterAge can be the wizard
-      // default (8) when the user is actually a Sprout — fall back to the
-      // user_age pref so the gate still fires.
+      // Every new story is saved to the library, so a child can always come
+      // back to it. Sprout keeps its golden-ticket moment; older bands save
+      // quietly. We use the age-band helper rather than a raw age comparison
+      // because widget.characterAge can be the wizard default (8) when the
+      // user is actually a Sprout — fall back to the user_age pref.
       if (!mounted || _isSaved || widget.storyId != null) return;
       var age = widget.characterAge;
       if (age == null || age >= 6) {
@@ -771,11 +772,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         } catch (_) {}
       }
       final resolvedAge = age ?? 99;
-      if (ageBandFromAge(resolvedAge) == AgeBand.sprout &&
-          !_isSaved &&
-          widget.storyId == null &&
-          mounted) {
-        await _saveStory();
+      if (!_isSaved && widget.storyId == null && mounted) {
+        await _saveStory(
+          silent: ageBandFromAge(resolvedAge) != AgeBand.sprout,
+        );
       }
     });
   }
@@ -2190,10 +2190,13 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     return jsonEncode(entries);
   }
 
-  Future<void> _saveStory() async {
+  /// Saves this story to the library. [silent] is the automatic save: no
+  /// golden ticket, and a failure is logged instead of shown, because the
+  /// child did not ask for anything.
+  Future<void> _saveStory({bool silent = false}) async {
     // If storyId is present, it might already be saved or we can't save a new one easily without checking.
     // But usually in Wizard flow, storyId is null.
-    if (widget.storyId == null) {
+    if (widget.storyId == null && !_isSaved) {
       try {
         final characters = _character != null
             ? [_character!]
@@ -2254,7 +2257,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             '✅ Story saved locally with Rhyme: ${widget.isRhyming}, Learn: ${widget.isLearningToReadMode}');
       } catch (e) {
         debugPrint('❌ Failed to save story locally: $e');
-        if (mounted) {
+        if (mounted && !silent) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Could not save story: $e')),
           );
@@ -2263,7 +2266,38 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       }
     }
 
-    _showGoldenTicketAnimation();
+    if (!silent && mounted) _showGoldenTicketAnimation();
+  }
+
+  bool _refreshingSavedArt = false;
+
+  /// A story is saved the moment it opens, before most of its pictures exist.
+  /// Called at the end of the story and on the way out, this adds whatever
+  /// pictures have arrived since, so the saved copy is not text-only.
+  Future<void> _refreshSavedArt() async {
+    final id = _savedLocalStoryId;
+    if (id == null || widget.storyId != null || _refreshingSavedArt) return;
+    _refreshingSavedArt = true;
+    try {
+      final cover = await _captureCoverImageBase64();
+      final pages = await _capturePageIllustrationsJson();
+      if (cover == null && pages == null) return;
+      // Re-read the row: the child may have hearted the story since the save.
+      final saved = await _offlineService.getStory(id);
+      if (saved == null) return;
+      if ((cover == null || cover == saved.coverImageBase64) &&
+          (pages == null || pages == saved.pageIllustrationsJson)) {
+        return;
+      }
+      saved
+        ..coverImageBase64 = cover ?? saved.coverImageBase64
+        ..pageIllustrationsJson = pages ?? saved.pageIllustrationsJson;
+      await _offlineService.saveStory(saved);
+    } catch (e) {
+      debugPrint('Could not add pictures to the saved story: $e');
+    } finally {
+      _refreshingSavedArt = false;
+    }
   }
 
   void _showGoldenTicketAnimation() {
@@ -2910,6 +2944,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       }
 
       unawaited(_saveReadingProgress());
+      if (_currentPageIndex >= _totalPages - 1) unawaited(_refreshSavedArt());
     }
   }
 
@@ -2980,6 +3015,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final atEnd = metrics.pixels >= metrics.maxScrollExtent - endTolerance;
     if (atEnd != _readerScrolledToEnd && mounted) {
       setState(() => _readerScrolledToEnd = atEnd);
+      if (atEnd) unawaited(_refreshSavedArt());
     }
     return false;
   }
@@ -3006,6 +3042,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     // Capture the navigator before the async gap so we never touch a
     // possibly-stale context afterwards.
     final navigator = Navigator.of(context);
+    await _refreshSavedArt();
     // Preload saved characters so the wizard's HeroCreatorStep can pick its
     // "welcome back" grid synchronously in initState — without them it falls
     // back to the blank create-a-hero form and the child (or a sibling
