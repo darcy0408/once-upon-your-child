@@ -188,6 +188,7 @@ def purge_user_data(user: User, *, commit: bool = True) -> None:
     from backend.models.illustration_cache import IllustrationCache
     from backend.models.parent_hidden_context import ParentHiddenContext
     from backend.models.story import Story
+    from backend.models.story_finish import StoryFinish
 
     user_id = user.id
 
@@ -230,6 +231,9 @@ def purge_user_data(user: User, *, commit: bool = True) -> None:
     # Child-sensitive emotional data (trigger / coping tool / repair goal);
     # right-to-erasure must remove it (COPPA §312.7 / GDPR Art.17).
     ParentHiddenContext.query.filter_by(user_id=user_id).delete()
+
+    # --- Delete the per-child record of finished stories ---
+    StoryFinish.query.filter_by(user_id=user_id).delete()
 
     # --- Delete this account's cached illustrations (F-4 / G-5) ---
     # The illustration cache is otherwise a shared, content-addressed cost

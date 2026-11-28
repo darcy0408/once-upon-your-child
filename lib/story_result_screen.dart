@@ -37,6 +37,7 @@ import 'models.dart';
 import 'therapeutic_focus_options.dart';
 import 'services/progression_service.dart';
 import 'services/companion_unlock_service.dart';
+import 'services/reading_progress_service.dart';
 import 'services/story_sequel_store.dart';
 import 'widgets/companion_arrival_card.dart';
 import 'services/achievement_service.dart';
@@ -2288,6 +2289,20 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
   // choices and server id on the widget; a saved story re-opened later gets
   // them back from [StorySequelStore].
   static const StorySequelStore _sequelStore = StorySequelStore();
+
+  bool _countedAsFinished = false;
+
+  /// The child reached the end: count this story once towards what they have
+  /// earned. Re-opening the same story later does not count it again.
+  void _markStoryFinished() {
+    if (_countedAsFinished) return;
+    _countedAsFinished = true;
+    final key = _sequelStoryId ??
+        widget.storyId ??
+        'title-${widget.title.hashCode.toUnsigned(32)}';
+    unawaited(ReadingProgressService().markFinished(key));
+  }
+
   StorySequelContext? _restoredSequelContext;
 
   WizardData? get _sequelWizardData =>
@@ -3007,7 +3022,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       }
 
       unawaited(_saveReadingProgress());
-      if (_currentPageIndex >= _totalPages - 1) unawaited(_refreshSavedArt());
+      if (_currentPageIndex >= _totalPages - 1) {
+        unawaited(_refreshSavedArt());
+        _markStoryFinished();
+      }
     }
   }
 
@@ -3078,7 +3096,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final atEnd = metrics.pixels >= metrics.maxScrollExtent - endTolerance;
     if (atEnd != _readerScrolledToEnd && mounted) {
       setState(() => _readerScrolledToEnd = atEnd);
-      if (atEnd) unawaited(_refreshSavedArt());
+      if (atEnd) {
+        unawaited(_refreshSavedArt());
+        _markStoryFinished();
+      }
     }
     return false;
   }
