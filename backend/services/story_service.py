@@ -92,7 +92,7 @@ AGE_CONSTRAINTS = {
             "POV: Third-person limited (close to the hero); short internal thought snippets are welcome. "
             "Sentences: 12-20 words on average; compound and complex sentences encouraged. "
             "Vocabulary: Grade 3-4 level; use precise nouns and vivid verbs; stretch words earn a context clue. "
-            "Emotion: Show competing feelings (excited AND nervous at once); the hero can be wrong and correct themselves — show, do not announce. "
+            "Emotion: Feelings can be mixed, and they show in what the hero does; the hero can be wrong and correct themselves — show, do not announce. "
             "Structure: Two-step challenge where solving the first problem opens a harder second one; subplot connects to the theme. "
             "AVOID: Explicit romantic tension, heavy existential themes, unreliable narrator, condescending phrasing."
         ),
@@ -980,6 +980,54 @@ def _pick_sensory_palette(age: int, seed: str | None = None) -> str:
     return random.choice(options)
 
 
+_IMPOSSIBLE_ELEMENT_POOLS: dict[str, tuple[str, ...]] = {
+    "3-4": (
+        "riding a friendly cloud",
+        "talking to a flower",
+        "jumping over a moonbeam",
+        "a puddle that is a door",
+        "a hat that hatches",
+        "a teapot that pours music",
+        "footprints that giggle",
+        "a kite that carries the wind home",
+        "a blanket that turns into a boat",
+    ),
+    "5-7": (
+        "flying on dandelion seeds",
+        "tasting rainbow colors",
+        "walking through a mirror",
+        "a staircase that grows overnight",
+        "shadows that swap owners",
+        "a map that redraws itself",
+        "a library where the books are asleep",
+        "rain that falls in one garden only",
+        "a door in the trunk of a tree",
+    ),
+    "8-10": (
+        "surfing on lightning bolts",
+        "shifting gravity",
+        "talking to the stars",
+        "a town that only exists on Tuesdays",
+        "weather kept in jars",
+        "a train that runs along the bottom of a lake",
+        "a clock that runs on borrowed minutes",
+        "echoes that answer back with something new",
+        "a market that sells lost things",
+    ),
+    "11-13": (
+        "shaping a dreamscape",
+        "commanding the tides",
+        "freezing time",
+        "a city folded inside a suitcase",
+        "letters that arrive before they are written",
+        "a river that flows uphill once a year",
+        "memories traded like coins",
+        "a lighthouse that signals to another century",
+        "a language only spoken in the dark",
+    ),
+}
+
+
 def _build_real_life_echo(age: int, situation: dict, character: str) -> str:
     """Ambient SEL skill moment for the default story (no parent context).
 
@@ -998,17 +1046,16 @@ This story quietly gives {character} one moment of real-kid practice: {situation
    walking together). The child should feel "that's like me" without the story ever
    leaving its world.
 2. FEELING FIRST, BODY FIRST: When the moment lands, {character} feels it in the body
-   before acting — {situation['body_cue']}. The feeling word itself shows up inside
-   {character}'s own spoken or thought words, kid-simple and invented fresh for THIS
-   story — but NEVER narrate the act of labeling: "she named it", "she named the
-   feeling", "she told herself the feeling by name" are all FAILS. The reader hears
-   the feeling word from the character; the narrator never mentions naming.
+   before acting — {situation['body_cue']}. Mostly the feeling shows in what {character}
+   does and in the body. If {character} puts it into words, it is said the plain way
+   a real child that age would say it to a friend: no made-up feeling words, and no
+   rhyming or hyphenated nicknames for the feeling. It is just as good if nobody
+   says it at all. The narrator never mentions naming a feeling.
 3. THE SMALL ACTION IS THE KEY: What turns the moment is a small, copyable action a real
    6-8 year old could do tomorrow: {situation['copyable_action']}. {character} (or the companion) DOES
    it on the page — and the plot visibly improves BECAUSE of it. Not magic, not luck, not
    a grown-up fixing it. If the story uses multiple attempts, an earlier attempt may fail
-   precisely because the feeling went unhandled (rushing while frustrated, grabbing
-   instead of asking, giving up too soon) — and this action is why the final attempt works.
+   because the feeling went unhandled — and this action is why the final attempt works.
 4. NO LESSON WORDS: No character explains why it worked. Nobody says "it's important
    to..." or "see, when you...". The proof is what happens next in the story — the door
    opens, the friend stays, the game turns fun again. If a sentence sounds like advice,
@@ -1773,6 +1820,13 @@ class AdvancedStoryEngine:
         age_impossible = impossible_elements.get(
             band, "Something magical and physics-defying."
         )
+        # The three fixed examples above came back in story after story (every
+        # 8-10 adventure had gravity turning over). Children's bands draw three
+        # from a wider pool each time instead.
+        _pool = _IMPOSSIBLE_ELEMENT_POOLS.get(band)
+        if _pool:
+            _a, _b, _c = random.sample(_pool, 3)
+            age_impossible = f"{_a}, {_b}, or {_c}."
         # Mature bands (13+) should not be FORCED into fantasy when the theme is
         # realistic (e.g. "a friend's risky secret" kept turning into glowing-pool
         # allegory). Make imaginative elements OPTIONAL there so a grounded story
@@ -1807,7 +1861,15 @@ class AdvancedStoryEngine:
             tool_section = f"- **{tool_label}**: None"
 
         # Story must feel magical and immersive — emotional growth comes through adventure, not instruction
-        coping_instruction = "a moment of genuine wonder and a scene where the hero discovers unexpected strength through action"
+        # Was "discovers unexpected strength through action": read literally, it
+        # gave every story a feat of muscle at the climax ("somehow her one arm
+        # was strong enough").
+        coping_instruction = (
+            "a moment of genuine wonder, and a moment where the hero manages "
+            "something they were not sure they could. That need not be a feat of "
+            "strength; whatever it is, a careful reader can see exactly how it "
+            "worked, and nothing is waved through with 'somehow'"
+        )
         safety_reinforcement = ""
         if age <= 7:
             safety_reinforcement = "\n- SAFETY: This is for a young child. Ensure NO scary imagery, NO monsters, NO abandonment."
@@ -1996,7 +2058,7 @@ BUDGET NOTE: Pages are only 10-25 words — no single page can hold every rule b
             # — depth and momentum instead of toddler sound-words.
             young_delight_rules = f"""
 **SUPPORTING-CAST DEPTH RULES** (mandatory for this age):
-1. COMPANION DEPTH: Each named companion wants ONE concrete thing of their own — distinct from {character}'s goal — and has ONE habit or blind spot that gets in the way. Reveal what they're after through what they DO and choose, never by stating it ("X wanted ..." is banned); let the blind spot cost something at least once. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
+1. COMPANION DEPTH: Each named companion wants ONE concrete thing of their own — distinct from {character}'s goal — and has ONE habit that is theirs alone. Reveal what they're after through what they DO and choose, never by stating it ("X wanted ..." is banned). The habit can help as easily as hinder, and it does not have to be what causes the trouble. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
 2. NO CAPTIONS: If a companion ends up acting differently than they did at the start, show it in what they choose and then STOP: never follow the changed behavior with a sentence that explains it ("That was the change.", "She had shifted." are FAILS). A companion does not have to change.
 3. COMPANION DRIVES A BEAT: The resolution must depend on at least one companion doing something only they would do — their power, their knowledge, or their nerve. {character} cannot solve the climax alone.
 4. DISTINCT VOICE: Give each companion a verbal rhythm of their own, so two lines of their dialogue with the names removed are still tellable apart.

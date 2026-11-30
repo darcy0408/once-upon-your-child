@@ -1,0 +1,59 @@
+"""The story instructions must not push every story into the same shape.
+
+Each assertion here is a habit that was read in real generated stories and
+traced back to one line of the instructions.
+"""
+
+import pytest
+
+from backend.services.story_service import (
+    _IMPOSSIBLE_ELEMENT_POOLS,
+    AdvancedStoryEngine,
+)
+
+
+@pytest.fixture
+def engine():
+    return AdvancedStoryEngine()
+
+
+def _prompt(engine, age=8):
+    return engine.generate_enhanced_prompt(
+        character="HERO_1", theme="Adventure", companion="Pip the fox", age=age
+    )
+
+
+def test_the_impossible_ideas_change_from_story_to_story(engine):
+    def line(prompt):
+        return next(row for row in prompt.splitlines() if "IMPOSSIBLE ELEMENTS" in row)
+
+    seen = {line(_prompt(engine)) for _ in range(12)}
+
+    assert len(seen) > 1
+
+
+def test_every_pool_is_wide_enough_to_vary():
+    for band, pool in _IMPOSSIBLE_ELEMENT_POOLS.items():
+        assert len(pool) >= 9, band
+        assert len(set(pool)) == len(pool), band
+
+
+def test_no_made_up_feeling_word_is_asked_for(engine):
+    prompt = _prompt(engine)
+
+    assert "invented fresh" not in prompt
+    assert "no made-up feeling words" in prompt
+
+
+def test_no_feat_of_strength_is_required(engine):
+    for age in (4, 8, 11):
+        prompt = _prompt(engine, age=age)
+        assert "unexpected strength" not in prompt
+        assert "somehow" in prompt
+
+
+def test_the_companion_habit_need_not_cause_the_trouble(engine):
+    prompt = _prompt(engine)
+
+    assert "blind spot cost" not in prompt
+    assert "does not have to be what causes the trouble" in prompt
