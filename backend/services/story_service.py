@@ -1038,28 +1038,17 @@ def _build_real_life_echo(age: int, situation: dict, character: str) -> str:
     if age < 6 or age > 8:
         return ""
     return f"""
-**REAL-LIFE ECHO** (invisible skill practice — weave in, never announce):
-This story quietly gives {character} one moment of real-kid practice: {situation['skill_label']}.
-1. THE ECHO: Somewhere inside the adventure, one beat of the main problem takes the SHAPE
-   of this real situation: {situation['situation']}. Keep the magic — the situation wears a costume
-   (a dragon who won't take turns with the sky; a bridge that only holds two friends
-   walking together). The child should feel "that's like me" without the story ever
-   leaving its world.
-2. FEELING FIRST, BODY FIRST: When the moment lands, {character} feels it in the body
-   before acting — {situation['body_cue']}. Mostly the feeling shows in what {character}
-   does and in the body. If {character} puts it into words, it is said the plain way
-   a real child that age would say it to a friend: no made-up feeling words, and no
-   rhyming or hyphenated nicknames for the feeling. It is just as good if nobody
-   says it at all. The narrator never mentions naming a feeling.
-3. THE SMALL ACTION IS THE KEY: What turns the moment is a small, copyable action a real
-   6-8 year old could do tomorrow: {situation['copyable_action']}. {character} (or the companion) DOES
-   it on the page — and the plot visibly improves BECAUSE of it. Not magic, not luck, not
-   a grown-up fixing it. If the story uses multiple attempts, an earlier attempt may fail
-   because the feeling went unhandled — and this action is why the final attempt works.
-4. NO LESSON WORDS: No character explains why it worked. Nobody says "it's important
-   to..." or "see, when you...". The proof is what happens next in the story — the door
-   opens, the friend stays, the game turns fun again. If a sentence sounds like advice,
-   cut it and show the result instead.
+**REAL-LIFE ECHO** (quiet skill practice — never announced):
+Somewhere in this story {character} gets one brief chance to practise {situation['skill_label']}.
+In real life it looks like this: {situation['situation']}. Here it happens inside the
+story's own world, and the story never leaves that world.
+- {character} (or the companion) does one small thing a real 6-8 year old could do
+  tomorrow: {situation['copyable_action']}. Something nearby goes a little better because of it.
+- It is one moment, not the plot. The adventure's main problem is solved some other way.
+- The feeling can show in the body or stay unspoken. If {character} does say it, it is
+  in the plain words of a real child that age: no made-up feeling words, and no rhyming
+  or hyphenated nicknames for the feeling. The narrator never mentions naming a feeling.
+- Nobody explains why it worked or says what was learned.
 """
 
 
@@ -1130,8 +1119,8 @@ def _build_emotional_spine(age: int, theme: str, character: str) -> str:
     if age <= 12:
         return f"""
 **EMOTIONAL SPINE** (what makes the story land — follow closely):
-1. FEELING AS SPINE: Tell the "{theme}" story the reader asked for, and give it one feeling at its heart that runs through every scene, not a label. Plant the feeling early, let it be genuinely hard in the middle — {character} can get it wrong first — and resolve it only through {character}'s own choices.
-2. THE MIDDLE MUST COST SOMETHING: Before the turn, let the difficulty be real on the page — a try that goes wrong, something given up, a feeling that won't be shooed away. Do not rush past it.
+1. FEELING UNDER THE STORY: Tell the "{theme}" story the reader asked for. A feeling runs underneath it and shows in what {character} does; it does not need a scene of its own, and it can stay mixed or unspoken. What changes things is {character}'s own choices.
+2. THE MIDDLE MUST COST SOMETHING: Before things turn, the difficulty is real on the page. It can come from the world or from other people as easily as from {character}; it does not have to be {character}'s own mistake. Do not rush past it.
 3. AN ENDING THAT BELONGS HERE: End when the outcome has landed, on a concrete action, line of dialogue, joke or picture that could only close THIS story. It does not have to be symbolic or about a feeling.
 """
     if age <= 14:
@@ -2058,14 +2047,14 @@ BUDGET NOTE: Pages are only 10-25 words — no single page can hold every rule b
             # — depth and momentum instead of toddler sound-words.
             young_delight_rules = f"""
 **SUPPORTING-CAST DEPTH RULES** (mandatory for this age):
-1. COMPANION DEPTH: Each named companion wants ONE concrete thing of their own — distinct from {character}'s goal — and has ONE habit that is theirs alone. Reveal what they're after through what they DO and choose, never by stating it ("X wanted ..." is banned). The habit can help as easily as hinder, and it does not have to be what causes the trouble. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
+1. COMPANION DEPTH: Each named companion has a manner that is theirs alone and takes a real part in what happens. Something they care about for themselves is welcome but optional, and so is their getting anything at the end. Whatever they care about shows in what they DO and choose, never by stating it ("X wanted ..." is banned), and it does not have to be what causes the trouble. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
 2. NO CAPTIONS: If a companion ends up acting differently than they did at the start, show it in what they choose and then STOP: never follow the changed behavior with a sentence that explains it ("That was the change.", "She had shifted." are FAILS). A companion does not have to change.
-3. COMPANION DRIVES A BEAT: The resolution must depend on at least one companion doing something only they would do — their power, their knowledge, or their nerve. {character} cannot solve the climax alone.
+3. COMPANION DRIVES A BEAT: At some point a companion does something that matters and that only they would do. It does not have to be the thing that solves the climax.
 4. DISTINCT VOICE: Give each companion a verbal rhythm of their own, so two lines of their dialogue with the names removed are still tellable apart.
 
 **MOMENTUM RULES** (mandatory for this age):
-5. MOUNTING PRESSURE: The central problem must get harder before it is solved. Make what raised the stakes concrete on the page — less time, a higher cost, or a complication the previous fix caused. Never count or announce these turns for the reader ("the tension rose", "the second escalation") — the reader should feel the squeeze, never be told about it.
-6. TRY / FAIL: {character}'s first serious try at the central problem must go wrong or backfire, and the setback must visibly make things worse or cost something before the next try. Show it on the page — never cut straight from plan to success. What finally works must use something established earlier in the story, never a power, object, or ally introduced at the climax. Never label or count the tries in the story text ("first attempt", "second try", "their first plan", "Plan A") and never hand down a verdict sentence ("the plan failed", "They had failed.", "It hadn't worked.") — the reader watches the setback happen; they are never told the story's structure.
+5. MOUNTING PRESSURE: The story holds interest because things keep developing, not because of a countdown. If there is any urgency, it comes from what the story has already set up, and it still holds when the reader asks "why not just...?". Never count or announce these turns for the reader ("the tension rose", "the second escalation") — the reader should feel the squeeze, never be told about it.
+6. TRY / FAIL: Not everything works the first time, but the trouble does not have to start with {character}'s mistake, and an early try may partly work. Show the hard part on the page — never cut straight from plan to success. What finally works must use something established earlier in the story, never a power, object, or ally introduced at the climax. Never label or count the tries in the story text ("first attempt", "second try", "their first plan", "Plan A") and never hand down a verdict sentence ("the plan failed", "They had failed.", "It hadn't worked.") — the reader watches the setback happen; they are never told the story's structure.
 7. FORWARD PULL: End most non-final pages on an open question, a discovery, or an action mid-motion, so the reader wants to turn the page. Keep it curiosity, not fear — no peril cliffhangers and no threats aimed at the hero.
 8. SILENT SKELETON CHECK (do this LAST, before returning the JSON): re-read the whole draft and rewrite (a) any sentence containing "attempt", "escalation", "turning point", "the cost", "downside", "flaw", "arc", "the trade", a numbered plan or try ("first plan", "second try"), or "want"/"shift" used as a noun about a person; and (b) any sentence that captions a change, choice, or trade the story already showed ("That was the change:", "That was the trade:", "Her actions had been the hinge.") — delete the caption and let the shown moment stand. Those are this instruction sheet's words — a sentence carrying one is narrating the skeleton instead of telling the story.
 """
@@ -2210,7 +2199,7 @@ You are creating a {story_length} story for {character}{gender_text} (age {age})
 {('- **WORLD BIBLE** (CRITICAL — follow this for setting consistency): ' + world_bible) if world_bible else ''}{scene_residents_suffix}
 - **HERO**: {character} (Strengths: {strengths or 'Brave and kind'}{(', Passions: ' + interests) if interests else ''}).
 {('- **SPECIAL ABILITY**: ' + special_ability + ' (MUST be used at the climax as the decisive turning point).') if special_ability else '- **SPECIAL ABILITY**: None — hero relies on wit, kindness, and courage.'}
-- **CHARACTER VOICE**: {character} approaches problems using their strengths ({strengths or 'bravery and kindness'}). Let this shape how they think, speak, and act throughout — not just at the climax. A problem-solver notices clues; a healer checks on others first; an adventurer rushes in then reflects.
+- **CHARACTER VOICE**: {character} approaches problems using their strengths ({strengths or 'bravery and kindness'}). Let this shape how they think, speak, and act throughout — not just at the climax.
 {tool_section}
 {impossible_line}
 - **COMPANIONS**:

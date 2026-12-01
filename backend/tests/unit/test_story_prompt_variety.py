@@ -57,3 +57,26 @@ def test_the_companion_habit_need_not_cause_the_trouble(engine):
 
     assert "blind spot cost" not in prompt
     assert "does not have to be what causes the trouble" in prompt
+
+
+def test_the_skill_moment_is_not_the_plot(engine):
+    prompt = _prompt(engine)
+
+    assert "REAL-LIFE ECHO" in prompt
+    assert "It is one moment, not the plot" in prompt
+    assert "the plot visibly improves BECAUSE" not in prompt
+
+
+def test_trouble_need_not_be_the_heros_mistake(engine):
+    prompt = _prompt(engine)
+
+    assert "rushes in then reflects" not in prompt
+    assert "must go wrong or backfire" not in prompt
+    assert "does not have to start with HERO_1's mistake" in prompt
+
+
+def test_no_countdown_is_required(engine):
+    prompt = _prompt(engine)
+
+    assert "less time, a higher cost" not in prompt
+    assert "not because of a countdown" in prompt
