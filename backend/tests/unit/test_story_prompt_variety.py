@@ -80,3 +80,23 @@ def test_no_countdown_is_required(engine):
 
     assert "less time, a higher cost" not in prompt
     assert "not because of a countdown" in prompt
+
+
+def test_the_example_story_changes_from_story_to_story(engine):
+    from backend.services import story_exemplars as ex
+
+    assert len(set(ex._EXPLORER_POOL)) == 3
+    for story in ex._EXPLORER_POOL:
+        assert 350 <= len(story.split()) <= 700
+
+    titles = {
+        ex.build_exemplar_block(7).split("<example_story>")[1].strip().split("\n")[0]
+        for _ in range(40)
+    }
+    assert len(titles) == 3
+
+
+def test_one_example_at_a_time(engine):
+    prompt = _prompt(engine)
+
+    assert prompt.count("<example_story>") == 1
