@@ -7,6 +7,8 @@ which a rule does not fix and an example can. The example shows the standard;
 the prompt tells the writer to borrow nothing from it.
 """
 
+import random
+
 _SPROUT = """\
 THE BOOT ON A ROPE
 
@@ -109,6 +111,112 @@ Iris thought about it. "It won't fit," she said. "I'll need a bigger jar."
 
 She tapped the side of the submarine once, to say goodnight. Tap, tap-tap. Under the dock, something small blinked blue."""
 
+# Two more for the same band, each a different shape from SEVEN CRAB ROCKS
+# and from each other. With one example, its shape came back in story after
+# story (a hasty mistake, something going dark, a keepsake handed over at the
+# end). One of the three is shown per story.
+_EXPLORER_2 = """\
+THE LONG WAY ROUND
+
+Biscuit was the biggest dog on Mill Street, and on Saturday he sat down in the middle of the footbridge and would not move.
+
+"Come on, old lad," said Grandpa Lou, and pulled the lead. Biscuit leaned the other way. It was like pulling a sofa.
+
+Tomas crouched to see what Biscuit saw. The floor of the bridge was a metal grid, and through the holes, a long way down, the river slid past, brown and quick.
+
+"He can see through it," said Tomas. "He thinks there's no floor."
+
+Behind them a woman with a pushchair was waiting. Behind her, a man with a bicycle. Grandpa Lou went pink and said sorry to both of them, and tried a dog treat, which Biscuit ate without getting up.
+
+"We can't carry him," said Grandpa Lou. "And Mrs Bell is waiting on the other side with his dinner."
+
+Tomas pulled a folded paper out of his back pocket. He had a map for most things. One for the way to school, with the barking gate marked in red. One for the kitchen, with the squeaky floorboard. This one was the whole of Mill Street down to the river, drawn in felt tip, and he had been adding to it since spring.
+
+"There's the road bridge," he said, and put his finger on it. "It's got a proper floor."
+
+"That's a mile round, Tomas."
+
+"It's got a proper floor," said Tomas again.
+
+So they backed Biscuit off the footbridge, which he did very happily, and set off along the river path. It was a long mile. Grandpa Lou's knee began to click. Biscuit stopped at every bench.
+
+Then, where the path met the road, there was a fence across it, and a yellow sign. PATH CLOSED. A digger sat in a hole behind the fence, with nobody in it.
+
+Grandpa Lou read the sign twice, as if it might change. "Well," he said. "That's that. Back we go, and I'll have to ring Mrs Bell."
+
+Tomas was already unfolding the map again. He turned it round. He turned it back.
+
+In June he had drawn a small purple blob behind the allotments, because that was where the best blackberries were. To get to the blackberries he had drawn the gap in the hedge, and after the gap, a dotted line that came out by the bus stop. The bus stop was on the road. The road went to the bridge.
+
+"It's a bit prickly," he said.
+
+It was very prickly. Grandpa Lou went through the gap sideways, holding his hat on. Biscuit went through as if hedges were his favourite thing. They came out by the bus stop with leaves in their hair, and a girl waiting for the bus stared at all three of them.
+
+The road bridge had a pavement, grey and solid. Biscuit trotted over it without looking down once.
+
+Mrs Bell was at the far end with a tin bowl. "Whatever happened to you?" she said.
+
+"We came the long way," said Grandpa Lou, picking a twig out of his collar.
+
+That evening Tomas got out the felt tips. On the footbridge he drew a very small dog, sitting down. Next to it he wrote, in his best capitals: NOT FOR BISCUIT.
+
+Then he gave the dotted line by the blackberries a name, so that Grandpa Lou could find it next time. He called it Hat Lane."""
+
+_EXPLORER_3 = """\
+HOLD THE LADDER
+
+Josie was the smallest Marsh, so Josie held things.
+
+She held the gate while the trailer went through. She held the dog while Uncle Ray found his keys. And on apple day, when the whole family came to pick the big tree behind Nan's house, she held the ladder.
+
+"Both hands," said her cousin Dean, going up it two rungs at a time. "Don't let go."
+
+"I know how to hold a ladder," said Josie.
+
+From the bottom of a ladder there is not much to do but look up. Josie looked up. She saw the soles of Dean's trainers, and a great many apples, and the thick grey branch the ladder was leaning on.
+
+There was a line in the branch. It ran along the underside, dark and thin, close to where the branch joined the trunk. While she watched, Dean reached for an apple, and the line opened a little, and shut again.
+
+"Dean," she said. "There's a crack."
+
+"There's a what? Hold it still, Jo."
+
+"A crack. In the branch. Underneath."
+
+Dean looked at the top of the branch, which was the only side he could see. "It's fine. It's as thick as my leg."
+
+Aunt Pat went by with a full basket. "Don't distract him, lovey, he's up a ladder."
+
+Josie looked at her own two hands on the ladder. She could leave it. Everybody else was busy, and Dean was eleven, and she was the one who held things.
+
+He reached again. The line opened again, wider.
+
+She did not let go of the ladder. She kept both hands exactly where they were, and she said it once more, loudly enough that Nan looked round from the wheelbarrow.
+
+"Dean. I can see underneath and you can't. Come down and look."
+
+Nobody said anything for a moment. Then Nan put down her apples, walked over, bent, and looked up from where Josie was looking.
+
+"Down you come, Dean," said Nan. "Now, please."
+
+Dean came down, muttering. He bent to look too, ready to say it was nothing. He did not say it was nothing. He moved the ladder round to the other side of the tree himself.
+
+They were all at the table in the yard, eating bread and cheese, when the branch went. It did not crash. It gave a long creak, and dipped, and came to rest with its far end on the grass, and about forty apples rolled out across the lawn.
+
+Uncle Ray stopped with his knife in the butter. Everybody looked at the branch, and then, one after another, at Josie.
+
+Josie took another piece of cheese.
+
+After lunch Dean got the long picking pole down from the shed wall, the one with the little cloth bag on the end. He held it out to her.
+
+"You do the looking," he said. "I'll hold the ladder."
+
+Josie went up three rungs, which was as high as she was allowed, and looked along the next branch for a good long time, top and underneath.
+
+"Left a bit," she said."""
+
+_EXPLORER_POOL = (_EXPLORER, _EXPLORER_2, _EXPLORER_3)
+
 _ADVENTURER = """\
 THE TOP CORNER
 
@@ -179,12 +287,17 @@ On Friday the judge walked round with her clipboard and counted nine strawberrie
 RESERVED, it said. And underneath, smaller: for the one with the orange beak."""
 
 
+def _pick_exemplar(pool: tuple[str, ...]) -> str:
+    """One example from the pool. Its own function so tests can pin it."""
+    return random.choice(pool)
+
+
 def build_exemplar_block(age: int) -> str:
     """Example story for ages 12 and under; empty for older readers."""
     if age <= 5:
         story, who = _SPROUT, "a 4-year-old"
     elif age <= 8:
-        story, who = _EXPLORER, "a 7-year-old"
+        story, who = _pick_exemplar(_EXPLORER_POOL), "a 7-year-old"
     elif age <= 12:
         story, who = _ADVENTURER, "a 10-year-old"
     else:

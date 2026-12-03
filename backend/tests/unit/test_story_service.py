@@ -1536,8 +1536,8 @@ class TestRealLifeEcho:
             character="Milo", theme="Dragon Adventure", age=7
         )
         assert "REAL-LIFE ECHO" in prompt
-        assert "real-kid practice" in prompt
-        assert "NO LESSON WORDS" in prompt
+        assert "one brief chance to practise" in prompt
+        assert "says what was learned" in prompt
 
     def test_echo_skipped_when_feelings_prompt_present(self, engine):
         """Parent context wins: Big Feelings flow suppresses the rotation."""
