@@ -34,7 +34,7 @@ def test_the_impossible_ideas_change_from_story_to_story(engine):
 
 def test_every_pool_is_wide_enough_to_vary():
     for band, pool in _IMPOSSIBLE_ELEMENT_POOLS.items():
-        assert len(pool) >= 9, band
+        assert len(pool) >= 25, band
         assert len(set(pool)) == len(pool), band
 
 
