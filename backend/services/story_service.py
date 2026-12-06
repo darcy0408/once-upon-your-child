@@ -1092,6 +1092,11 @@ _IMPOSSIBLE_ELEMENT_POOLS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _pick_featured_interest(interest_list: list[str]) -> str:
+    """The one interest this story leans on. Stories for the same child draw again."""
+    return random.choice(interest_list)
+
+
 def _build_real_life_echo(age: int, situation: dict, character: str) -> str:
     """Ambient SEL skill moment for the default story (no parent context).
 
@@ -2226,11 +2231,24 @@ BUDGET NOTE: Pages are only 10-25 words — no single page can hold every rule b
                 f"these is what {character} is DOING in the story, and it helps fix the "
                 "problem. The others can appear as things on the page."
             )
-        else:
+        elif len(interest_list) == 1:
             interests_rule = (
-                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. Each one must "
+                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. It must "
                 f"matter at least once — something {character} does, uses or knows that "
                 "changes what happens next. A passing mention does not count."
+            )
+        else:
+            # A child's interests are the same in every story. Asking for all
+            # of them every time gave six stories with the same three plot
+            # moves, so each story leans on one and leaves the rest alone.
+            featured = _pick_featured_interest(interest_list)
+            interests_rule = (
+                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. This story "
+                f"leans on one of them: {featured}. It must matter — something "
+                f"{character} does, uses or knows that changes what happens next. A "
+                "passing mention does not count. The others are saved for other "
+                "stories: each may appear once as a small true detail or not at all, "
+                "and none of them moves the plot."
             )
         story_contract = f"""
 **STORY CONTRACT** (these outrank every craft rule below; a story that breaks one is thrown away):

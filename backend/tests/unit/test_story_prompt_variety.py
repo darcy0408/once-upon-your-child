@@ -96,6 +96,48 @@ def test_the_example_story_changes_from_story_to_story(engine):
     assert len(titles) == 3
 
 
+def _prompt_with_interests(engine, interests, age=8):
+    return engine.generate_enhanced_prompt(
+        character="HERO_1",
+        theme="Adventure",
+        companion="Pip the fox",
+        age=age,
+        character_details={"interests": interests},
+    )
+
+
+def _interest_rule(prompt):
+    return next(row for row in prompt.splitlines() if "INTERESTS IN ACTION" in row)
+
+
+def test_each_story_leans_on_one_interest_not_all(engine):
+    interests = ["beetles", "building dens", "swimming"]
+
+    rules = {
+        _interest_rule(_prompt_with_interests(engine, interests)) for _ in range(40)
+    }
+
+    assert all("Each one must" not in rule for rule in rules)
+    assert all("none of them moves the plot" in rule for rule in rules)
+    for interest in interests:
+        assert any(f"leans on one of them: {interest}." in rule for rule in rules)
+
+
+def test_a_single_interest_still_has_to_matter(engine):
+    rule = _interest_rule(_prompt_with_interests(engine, ["beetles"]))
+
+    assert "It must matter at least once" in rule
+    assert "leans on one of them" not in rule
+
+
+def test_the_youngest_keep_their_own_interest_rule(engine):
+    rule = _interest_rule(
+        _prompt_with_interests(engine, ["beetles", "swimming"], age=4)
+    )
+
+    assert "At least one of these" in rule
+
+
 def test_one_example_at_a_time(engine):
     prompt = _prompt(engine)
 
