@@ -75,7 +75,7 @@ class PromptTemplate:
 TEMPLATES: tuple[PromptTemplate, ...] = (
     PromptTemplate(
         template_id="T1_STANDARD",
-        content_hash="3b744e727b675faa",
+        content_hash="a703c19bc9576f31",
         source_file="backend/services/story_service.py",
         anchors=("AdvancedStoryEngine.generate_enhanced_prompt",),
         mode="standard",

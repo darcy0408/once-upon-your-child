@@ -138,6 +138,15 @@ def test_the_youngest_keep_their_own_interest_rule(engine):
     assert "At least one of these" in rule
 
 
+def test_children_are_not_shown_risks_they_could_copy(engine):
+    for age in (4, 8, 12):
+        prompt = _prompt(engine, age=age)
+        assert "SAFE TO COPY" in prompt, age
+        assert "does not go alone into deep, cold or fast water" in prompt, age
+
+    assert "SAFE TO COPY" not in _prompt(engine, age=14)
+
+
 def test_one_example_at_a_time(engine):
     prompt = _prompt(engine)
 

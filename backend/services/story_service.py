@@ -1931,6 +1931,19 @@ class AdvancedStoryEngine:
         safety_reinforcement = ""
         if age <= 7:
             safety_reinforcement = "\n- SAFETY: This is for a young child. Ensure NO scary imagery, NO monsters, NO abandonment."
+        if age <= 12:
+            # Stories kept sending a child alone into deep, cold water, further
+            # than she had ever swum, once after her friend said no.
+            safety_reinforcement += (
+                "\n- SAFE TO COPY: A child may act out what the hero does. The hero "
+                "does not go alone into deep, cold or fast water, up somewhere "
+                "high, or near fire, and does not push further than they have "
+                "safely managed before. If the story needs one of these, someone "
+                "who could help is close by and watching (they do not solve the "
+                "problem), or it is so plainly magical that nobody could try it "
+                "at home. When a friend says it is not safe, the hero finds "
+                "another way."
+            )
 
         # Per-page word target scales with age — prevents adult band from generating
         # too many short pages and overrunning the total word cap.
