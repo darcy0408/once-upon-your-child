@@ -26,6 +26,7 @@ import '../../services/isar_service.dart';
 import '../../models/local/character_local.dart';
 import '../../services/avatar_generation_state.dart';
 import '../../services/companion_unlock_service.dart';
+import '../../services/reveal_ladder_service.dart';
 import '../../widgets/companion_arrival_card.dart';
 import '../../services/caregiver_service.dart';
 import '../../services/child_profile_service.dart';
@@ -146,6 +147,31 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
   /// 13+ Creative Brief has no first-run card).
   bool _isFirstRunCompanionPage(AgeBand band) =>
       !band.isMature && _effectiveStoriesCreated == 0;
+
+  /// What this child has earned by finishing stories. Null until loaded.
+  RevealProgress? _revealProgress;
+
+  RevealState get _revealState => RevealLadderService.stateWhileLoading(
+        _revealProgress,
+        widget.wizardData.characterAge,
+      );
+
+  Future<void> _loadRevealProgress() async {
+    final progress = await RevealLadderService().load();
+    if (mounted) setState(() => _revealProgress = progress);
+  }
+
+  void _onRevealTried(RevealItem item) {
+    unawaited(RevealLadderService().markSeen(item));
+    final current = _revealProgress;
+    if (current == null) return;
+    _revealProgress = RevealProgress(
+      finished: current.finished,
+      carriedOver: current.carriedOver,
+      seen: {...current.seen, item},
+      showEverything: current.showEverything,
+    );
+  }
 
   Future<void> _loadStoriesCreated() async {
     try {
@@ -268,6 +294,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
     }
     _hydrateAgeFromSavedPreference();
     unawaited(_loadStoriesCreated());
+    unawaited(_loadRevealProgress());
     _nameController = TextEditingController(
       text: widget.wizardData.characterName,
     );
@@ -563,6 +590,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
       );
       setState(() => _heroPage++);
       _logPageView(_heroPage);
+      unawaited(_loadRevealProgress());
       _notifySubStep();
       // Delay voice prompt so it plays after the chime finishes (~800ms),
       // preventing simultaneous audio on page transition.
@@ -737,6 +765,9 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
     );
     setState(() => _heroPage = clampedTarget);
     _logPageView(_heroPage);
+    // Read again on the way forward: a parent may have switched
+    // "show everything" on since this wizard opened.
+    unawaited(_loadRevealProgress());
     _notifySubStep();
   }
 
@@ -4149,6 +4180,8 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
                     onSpeakForSprout: _speakForSprout,
                     onLaunchSuperhero: _launchSuperheroFromStoryType,
                     illustrationsEnabled: _isPremium,
+                    reveal: _revealState,
+                    onRevealTried: _onRevealTried,
                   ),
                 ],
               ),

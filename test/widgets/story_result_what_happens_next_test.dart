@@ -34,7 +34,15 @@ final _nextButton = find.byWidgetPredicate(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  // "What happens next?" is earned by an 8-year-old's fourth finished story.
+  Map<String, Object> finishedBefore(int count) => {
+        'finished_stories_family': [
+          for (var i = 0; i < count; i++) 'earlier-story-$i',
+        ],
+        'finished_stories_seeded_family': true,
+      };
+
+  setUp(() => SharedPreferences.setMockInitialValues(finishedBefore(3)));
 
   Future<_RecordingStoryService> pumpStory(
     WidgetTester tester, {
@@ -90,6 +98,46 @@ void main() {
     await readToTheEnd(tester);
 
     expect(_nextButton, findsOneWidget);
+  });
+
+  testWidgets('the story that earns the button shows it marked new',
+      (tester) async {
+    await pumpStory(
+      tester,
+      wizardData: _wizard(scenario: 'enchanted_forest'),
+      backendStoryId: 'server-story-1',
+    );
+    await readToTheEnd(tester);
+
+    expect(_nextButton, findsOneWidget);
+    expect(find.byKey(const ValueKey('new_reveal_tag')), findsOneWidget);
+  });
+
+  testWidgets('no button until enough stories have been finished',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(finishedBefore(2));
+    await pumpStory(
+      tester,
+      wizardData: _wizard(scenario: 'enchanted_forest'),
+      backendStoryId: 'server-story-1',
+    );
+    await readToTheEnd(tester);
+
+    expect(_nextButton, findsNothing);
+  });
+
+  testWidgets('with the parent switch on the button is there from the start',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'reveal_show_everything': true});
+    await pumpStory(
+      tester,
+      wizardData: _wizard(scenario: 'enchanted_forest'),
+      backendStoryId: 'server-story-1',
+    );
+    await readToTheEnd(tester);
+
+    expect(_nextButton, findsOneWidget);
+    expect(find.byKey(const ValueKey('new_reveal_tag')), findsNothing);
   });
 
   testWidgets('no button when the server did not keep the story',

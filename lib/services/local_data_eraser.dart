@@ -83,7 +83,7 @@ class LocalDataEraser {
     'story_progress_',
     'story_next_', // StorySequelStore: hero + choices kept beside a story
     'finished_stories_', // ReadingProgressService: per-child finished count
-    'finished_stories_', // ReadingProgressService: per-child finished count
+    'reveal_seen_', // RevealLadderService: new things a child has tried
   ];
 
   /// Removes every child-PII + cache key from [prefs]. Pure over the injected

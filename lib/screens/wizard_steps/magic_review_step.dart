@@ -50,6 +50,8 @@ import '../../widgets/bedtime_launch_sheet.dart';
 import '../../widgets/safe_asset_image.dart';
 import '../../utils/distress_detector.dart';
 import '../../widgets/crisis_resources_panel.dart';
+import '../../services/reveal_ladder_service.dart';
+import '../../widgets/new_reveal_bounce.dart';
 
 /// Step 4: Magic Review & Launch
 /// Updated with audio prompts and consistent magical typography.
@@ -213,6 +215,59 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
     IllustrationPreferenceService.load().then((pref) {
       if (mounted) setState(() => _illustrationPreference = pref);
     });
+    RevealLadderService().load().then((progress) {
+      if (mounted) setState(() => _revealProgress = progress);
+    });
+  }
+
+  /// What this child has earned by finishing stories. Null until loaded.
+  RevealProgress? _revealProgress;
+
+  RevealState get _revealState => RevealLadderService.stateWhileLoading(
+        _revealProgress,
+        widget.wizardData.characterAge,
+      );
+
+  /// Short / medium / long. Earned by reading, so it bounces the first time.
+  Widget _buildLengthChips(
+    WizardData data,
+    AgeBandThemeData band, {
+    required double spacing,
+  }) {
+    void pick(String length) {
+      final progress = _revealProgress;
+      if (_revealState.isFresh(RevealItem.storyLength) && progress != null) {
+        unawaited(RevealLadderService().markSeen(RevealItem.storyLength));
+        _revealProgress = RevealProgress(
+          finished: progress.finished,
+          carriedOver: progress.carriedOver,
+          seen: {...progress.seen, RevealItem.storyLength},
+          showEverything: progress.showEverything,
+        );
+      }
+      setState(() => data.storyLength = length);
+    }
+
+    return Center(
+      child: NewRevealBounce(
+        active: _revealState.isFresh(RevealItem.storyLength),
+        child: Wrap(
+          key: const ValueKey('story_length_chips'),
+          spacing: spacing,
+          runSpacing: spacing,
+          alignment: WrapAlignment.center,
+          children: [
+            for (final length in const ['quick', 'standard', 'epic'])
+              _LengthChip(
+                label: _lengthLabelForBand(length, band),
+                isSelected: data.storyLength == length,
+                onTap: () => pick(length),
+                band: band,
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -1748,36 +1803,12 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                 ),
               ),
               const SizedBox(height: 8),
-              _StaggeredReveal(
+              if (_revealState.shows(RevealItem.storyLength))
+                _StaggeredReveal(
                 index: 1,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _LengthChip(
-                        label: _lengthLabelForBand('quick', band),
-                        isSelected: data.storyLength == 'quick',
-                        onTap: () => setState(() => data.storyLength = 'quick'),
-                        band: band,
-                      ),
-                      _LengthChip(
-                        label: _lengthLabelForBand('standard', band),
-                        isSelected: data.storyLength == 'standard',
-                        onTap: () =>
-                            setState(() => data.storyLength = 'standard'),
-                        band: band,
-                      ),
-                      _LengthChip(
-                        label: _lengthLabelForBand('epic', band),
-                        isSelected: data.storyLength == 'epic',
-                        onTap: () => setState(() => data.storyLength = 'epic'),
-                        band: band,
-                      ),
-                    ],
-                  ),
+                  child: _buildLengthChips(data, band, spacing: 8),
                 ),
               ),
               if (data.customElements.isNotEmpty) ...[
@@ -2727,37 +2758,13 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                     colorAccent: const Color(0xFF9C4DCC),
                     isShimmering: true)), // MR-2: shimmer on primary row
             SizedBox(height: band.space(8)),
-            if (band.band != AgeBand.sprout)
+            if (band.band != AgeBand.sprout &&
+                _revealState.shows(RevealItem.storyLength))
               _StaggeredReveal(
                 index: 1,
                 child: Padding(
                   padding: EdgeInsets.symmetric(vertical: band.space(4)),
-                  child: Wrap(
-                    spacing: band.space(8),
-                    runSpacing: band.space(8),
-                    alignment: WrapAlignment.center,
-                    children: [
-                      _LengthChip(
-                        label: _lengthLabelForBand('quick', band),
-                        isSelected: data.storyLength == 'quick',
-                        onTap: () => setState(() => data.storyLength = 'quick'),
-                        band: band,
-                      ),
-                      _LengthChip(
-                        label: _lengthLabelForBand('standard', band),
-                        isSelected: data.storyLength == 'standard',
-                        onTap: () =>
-                            setState(() => data.storyLength = 'standard'),
-                        band: band,
-                      ),
-                      _LengthChip(
-                        label: _lengthLabelForBand('epic', band),
-                        isSelected: data.storyLength == 'epic',
-                        onTap: () => setState(() => data.storyLength = 'epic'),
-                        band: band,
-                      ),
-                    ],
-                  ),
+                  child: _buildLengthChips(data, band, spacing: band.space(8)),
                 ),
               ),
             if (data.customElements.isNotEmpty) ...[

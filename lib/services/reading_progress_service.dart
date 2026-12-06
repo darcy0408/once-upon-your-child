@@ -35,6 +35,7 @@ class ReadingProgressService {
   static const String keyPrefix = 'finished_stories_';
   static const String _seededPrefix = 'finished_stories_seeded_';
   static const String _familyBucket = 'family';
+  static const String _carriedOverKey = 'earlier-';
 
   /// Stories made before this count existed are carried over, up to this many.
   static const int maxCarriedOver = 50;
@@ -49,6 +50,18 @@ class ReadingProgressService {
 
   /// Stories the active child has finished.
   Future<int> finishedCount() async => (await _load()).length;
+
+  /// The active child's count, how much of it was carried over from before
+  /// the count existed, and the name their numbers are kept under.
+  Future<({int finished, int carriedOver, String child})> snapshot() async {
+    final child = await _child();
+    final keys = await _load(child: child);
+    return (
+      finished: keys.length,
+      carriedOver: keys.where((k) => k.startsWith(_carriedOverKey)).length,
+      child: child,
+    );
+  }
 
   /// Records that the active child read [storyKey] to the end. Returns the
   /// new count. Never throws: a failed save must not interrupt the reader.
@@ -120,7 +133,7 @@ class ReadingProgressService {
       final made = (jsonDecode(raw) as Map)['storiesCreated'];
       if (made is! int || made <= 0) return const {};
       final n = made > maxCarriedOver ? maxCarriedOver : made;
-      return {for (var i = 1; i <= n; i++) 'earlier-$i'};
+      return {for (var i = 1; i <= n; i++) '$_carriedOverKey$i'};
     } catch (_) {
       return const {};
     }

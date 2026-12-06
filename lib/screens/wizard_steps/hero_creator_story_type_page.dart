@@ -6,6 +6,8 @@ import '../../widgets/image_mode_orb.dart';
 import '../../widgets/hero_creator/genre_chip.dart';
 import '../../widgets/hero_creator/hero_input_widgets.dart';
 import '../../theme/app_theme.dart';
+import '../../services/reveal_ladder_service.dart';
+import '../../widgets/new_reveal_bounce.dart';
 
 /// Page 6 of the Hero Creator wizard — story type / mode selection.
 ///
@@ -24,7 +26,16 @@ class HeroStoryTypePage extends StatelessWidget {
     this.onSpeakForSprout,
     this.onLaunchSuperhero,
     this.illustrationsEnabled = true,
+    this.reveal = RevealState.all,
+    this.onRevealTried,
   });
+
+  /// Which earned story kinds are on the page, and which one is new.
+  /// Defaults to everything, so callers that do not pass it hide nothing.
+  final RevealState reveal;
+
+  /// Called when the child taps the kind that is marked new.
+  final void Function(RevealItem item)? onRevealTried;
 
   final WizardData wizardData;
   final TextEditingController wishController;
@@ -423,6 +434,34 @@ class HeroStoryTypePage extends StatelessWidget {
     );
   }
 
+  /// Marks [child] as new when [item] is the thing just earned.
+  Widget _earned(RevealItem item, Widget child) =>
+      NewRevealBounce(active: reveal.isFresh(item), child: child);
+
+  void _tried(RevealItem item) {
+    if (reveal.isFresh(item)) onRevealTried?.call(item);
+  }
+
+  /// Half-width orbs two to a row; one left over takes the whole row.
+  List<Widget> _orbRows(List<Widget> orbs, AgeBandThemeData band) {
+    final rows = <Widget>[];
+    for (var i = 0; i < orbs.length; i += 2) {
+      if (i > 0) rows.add(SizedBox(height: band.space(12)));
+      rows.add(
+        i + 1 < orbs.length
+            ? Row(
+                children: [
+                  Expanded(child: orbs[i]),
+                  const SizedBox(width: 12),
+                  Expanded(child: orbs[i + 1]),
+                ],
+              )
+            : orbs[i],
+      );
+    }
+    return rows;
+  }
+
   // ── build ──────────────────────────────────────────────────────────────────
 
   @override
@@ -554,20 +593,26 @@ class HeroStoryTypePage extends StatelessWidget {
                     _autoAdvanceForSprout();
                   },
                 ),
-                const SizedBox(height: 14),
-                _buildSproutModeCard(
-                  emoji: '🎵',
-                  label: 'Rhyme Time',
-                  description: 'Silly songs and rhymes!',
-                  mode: 'rhyme',
-                  isSelected: selectedMode == 'rhyme',
-                  accentColor: const Color(0xFF00D4DD),
-                  onTap: () {
-                    setStoryMode('rhyme');
-                    onChanged();
-                    _autoAdvanceForSprout();
-                  },
-                ),
+                if (reveal.shows(RevealItem.rhymeTime)) ...[
+                  const SizedBox(height: 14),
+                  _earned(
+                    RevealItem.rhymeTime,
+                    _buildSproutModeCard(
+                      emoji: '🎵',
+                      label: 'Rhyme Time',
+                      description: 'Silly songs and rhymes!',
+                      mode: 'rhyme',
+                      isSelected: selectedMode == 'rhyme',
+                      accentColor: const Color(0xFF00D4DD),
+                      onTap: () {
+                        _tried(RevealItem.rhymeTime);
+                        setStoryMode('rhyme');
+                        onChanged();
+                        _autoAdvanceForSprout();
+                      },
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 _buildSproutModeCard(
                   emoji: '👂',
@@ -586,18 +631,23 @@ class HeroStoryTypePage extends StatelessWidget {
                 // branch uses (onLaunchSuperhero handles the costume/power
                 // flow directly; band-derivation inside it already supports
                 // Sprout). Only shown when the parent wires the callback.
-                if (onLaunchSuperhero != null) ...[
+                if (onLaunchSuperhero != null &&
+                    reveal.shows(RevealItem.superhero)) ...[
                   const SizedBox(height: 14),
-                  _buildSproutModeCard(
-                    emoji: '🦸',
-                    label: 'Superhero!',
-                    description: 'Be a hero and save the day!',
-                    mode: 'superhero',
-                    isSelected: wizardData.selectedScenario == 'superhero',
-                    accentColor: const Color(0xFFFFB300),
-                    onTap: () {
-                      onLaunchSuperhero!();
-                    },
+                  _earned(
+                    RevealItem.superhero,
+                    _buildSproutModeCard(
+                      emoji: '🦸',
+                      label: 'Superhero!',
+                      description: 'Be a hero and save the day!',
+                      mode: 'superhero',
+                      isSelected: wizardData.selectedScenario == 'superhero',
+                      accentColor: const Color(0xFFFFB300),
+                      onTap: () {
+                        _tried(RevealItem.superhero);
+                        onLaunchSuperhero!();
+                      },
+                    ),
                   ),
                 ],
                 // Pick-a-Path — wired the same way as Explorer/Adventurer's
@@ -605,50 +655,57 @@ class HeroStoryTypePage extends StatelessWidget {
                 // wizardData.interactiveMode, which wizard_data_mapper.dart /
                 // magic_review_step.dart already route to
                 // PickAPathAdventureScreen with no age-band gate.
-                const SizedBox(height: 14),
-                _buildSproutModeCard(
-                  emoji: '🔀',
-                  label: 'Choose Your Adventure!',
-                  description: 'You decide what happens next!',
-                  mode: 'pickpath',
-                  isSelected: selectedMode == 'pickpath',
-                  accentColor: const Color(0xFF9E6CFF),
-                  onTap: () {
-                    setStoryMode('pickpath');
-                    onChanged();
-                    _autoAdvanceForSprout();
-                  },
-                ),
+                if (reveal.shows(RevealItem.pickAPath)) ...[
+                  const SizedBox(height: 14),
+                  _earned(
+                    RevealItem.pickAPath,
+                    _buildSproutModeCard(
+                      emoji: '🔀',
+                      label: 'Choose Your Adventure!',
+                      description: 'You decide what happens next!',
+                      mode: 'pickpath',
+                      isSelected: selectedMode == 'pickpath',
+                      accentColor: const Color(0xFF9E6CFF),
+                      onTap: () {
+                        _tried(RevealItem.pickAPath);
+                        setStoryMode('pickpath');
+                        onChanged();
+                        _autoAdvanceForSprout();
+                      },
+                    ),
+                  ),
+                ],
               ],
             )
           else
             Column(
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: ImageModeOrb(
-                        modeType: 'tales',
-                        label: isCreator ? 'Story' : 'Story Quest',
-                        subtitle: isCreator
-                            ? (illustrationsEnabled
-                                ? 'Illustrated narrative'
-                                : 'Narrative story')
-                            : (illustrationsEnabled
-                                ? 'An illustrated adventure'
-                                : 'An epic adventure'),
-                        isActive: selectedMode == 'tales',
-                        onTap: () {
-                          setStoryMode('tales');
-                          onChanged();
-                        },
-                        primaryColor: const Color(0xFFAA88FF),
-                        secondaryColor: const Color(0xFFE28EFF),
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ImageModeOrb(
+                // Rhyme Time and Pick a Path are earned by reading; until
+                // then the orbs that are here close up, so there is never a
+                // gap where something is missing.
+                ..._orbRows([
+                  ImageModeOrb(
+                    modeType: 'tales',
+                    label: isCreator ? 'Story' : 'Story Quest',
+                    subtitle: isCreator
+                        ? (illustrationsEnabled
+                            ? 'Illustrated narrative'
+                            : 'Narrative story')
+                        : (illustrationsEnabled
+                            ? 'An illustrated adventure'
+                            : 'An epic adventure'),
+                    isActive: selectedMode == 'tales',
+                    onTap: () {
+                      setStoryMode('tales');
+                      onChanged();
+                    },
+                    primaryColor: const Color(0xFFAA88FF),
+                    secondaryColor: const Color(0xFFE28EFF),
+                  ),
+                  if (reveal.shows(RevealItem.rhymeTime))
+                    _earned(
+                      RevealItem.rhymeTime,
+                      ImageModeOrb(
                         modeType: 'rhyme',
                         label:
                             data.characterAge >= 11 ? 'Poetry' : 'Rhyme Time',
@@ -657,6 +714,7 @@ class HeroStoryTypePage extends StatelessWidget {
                             : 'A story in rhymes',
                         isActive: selectedMode == 'rhyme',
                         onTap: () {
+                          _tried(RevealItem.rhymeTime);
                           setStoryMode('rhyme');
                           onChanged();
                         },
@@ -664,19 +722,19 @@ class HeroStoryTypePage extends StatelessWidget {
                         // toward the two high-value modes they skip. Exactly one
                         // of Rhyme Time / Pick a Path is spotlighted per session,
                         // chosen deterministically (no Random, no persistence).
-                        spotlight:
-                            band.band == AgeBand.explorer && rhymeSpotlighted,
+                        // It steps aside while something newly earned is
+                        // bouncing, so only one thing asks for attention.
+                        spotlight: band.band == AgeBand.explorer &&
+                            rhymeSpotlighted &&
+                            reveal.fresh == null,
                         primaryColor: const Color(0xFF00D4DD),
                         secondaryColor: const Color(0xFF7FDDFF),
                       ),
                     ),
-                  ],
-                ),
-                SizedBox(height: band.space(12)),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ImageModeOrb(
+                  if (reveal.shows(RevealItem.pickAPath))
+                    _earned(
+                      RevealItem.pickAPath,
+                      ImageModeOrb(
                         modeType: 'pickpath',
                         label: isCreator ? 'Choose Your Path' : 'Pick a Path',
                         subtitle: isCreator
@@ -688,47 +746,42 @@ class HeroStoryTypePage extends StatelessWidget {
                                 : 'You choose what happens!',
                         isActive: selectedMode == 'pickpath',
                         onTap: () {
+                          _tried(RevealItem.pickAPath);
                           setStoryMode('pickpath');
                           onChanged();
                         },
                         // MT-051: the complement of the Rhyme Time spotlight —
                         // exactly one of the two is lit at a time (Explorer-only).
-                        spotlight:
-                            band.band == AgeBand.explorer && !rhymeSpotlighted,
+                        spotlight: band.band == AgeBand.explorer &&
+                            !rhymeSpotlighted &&
+                            reveal.fresh == null,
                         primaryColor: const Color(0xFF9E6CFF),
                         secondaryColor: const Color(0xFFFFB3E6),
                       ),
                     ),
-                    // Only pair Pick a Path with the reading orb under age 9.
-                    // For Adventurer+ (>=9) the reading orb is gone, so let
-                    // Pick a Path fill the whole row rather than leaving a blank
-                    // right half that reads as "something failed to load" — and
-                    // a full-width card promotes the highest-agency mode.
-                    if (data.characterAge < 9) ...[
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ImageModeOrb(
-                          modeType: 'reading',
-                          label: _getReadingLabel(band.band),
-                          // Both bands that see this orb (Sprout, Explorer)
-                          // get Dr-Seuss-style couplets, one line per page,
-                          // in the read-along layout — not chapter prose.
-                          // Half-width orb, 10px, maxLines 1: anything past
-                          // ~20 characters ellipsises at 360px once the orb
-                          // is selected (it scales up slightly).
-                          subtitle: 'Read-along rhymes',
-                          isActive: selectedMode == 'reading',
-                          onTap: () {
-                            setStoryMode('reading');
-                            onChanged();
-                          },
-                          primaryColor: const Color(0xFFB88AFF),
-                          secondaryColor: const Color(0xFFFF9ECC),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  // The reading orb is for under 9 only. For Adventurer+ a
+                  // lone last orb fills its row rather than leaving a blank
+                  // half that reads as "something failed to load".
+                  if (data.characterAge < 9)
+                    ImageModeOrb(
+                      modeType: 'reading',
+                      label: _getReadingLabel(band.band),
+                      // Both bands that see this orb (Sprout, Explorer)
+                      // get Dr-Seuss-style couplets, one line per page,
+                      // in the read-along layout — not chapter prose.
+                      // Half-width orb, 10px, maxLines 1: anything past
+                      // ~20 characters ellipsises at 360px once the orb
+                      // is selected (it scales up slightly).
+                      subtitle: 'Read-along rhymes',
+                      isActive: selectedMode == 'reading',
+                      onTap: () {
+                        setStoryMode('reading');
+                        onChanged();
+                      },
+                      primaryColor: const Color(0xFFB88AFF),
+                      secondaryColor: const Color(0xFFFF9ECC),
+                    ),
+                ], band),
                 // Limerick Mode — Explorer-only (6-8). The backend already
                 // wrote limericks for 7-8 year olds under "Easy Reader", but
                 // the child never saw the word and a 6-year-old got Seuss
@@ -736,19 +789,24 @@ class HeroStoryTypePage extends StatelessWidget {
                 // limericks (limerick_mode forces the AABBA builder). Full
                 // width so it reads as its own thing rather than a half-empty
                 // row; Easy Reader stays as the reading-practice path.
-                if (band.band == AgeBand.explorer) ...[
+                if (band.band == AgeBand.explorer &&
+                    reveal.shows(RevealItem.limerick)) ...[
                   SizedBox(height: band.space(12)),
-                  ImageModeOrb(
-                    modeType: 'limerick',
-                    label: 'Limerick Mode',
-                    subtitle: 'Funny five-line rhymes, one per page',
-                    isActive: selectedMode == 'limerick',
-                    onTap: () {
-                      setStoryMode('limerick');
-                      onChanged();
-                    },
-                    primaryColor: const Color(0xFF4CD964),
-                    secondaryColor: const Color(0xFFB8F5C0),
+                  _earned(
+                    RevealItem.limerick,
+                    ImageModeOrb(
+                      modeType: 'limerick',
+                      label: 'Limerick Mode',
+                      subtitle: 'Funny five-line rhymes, one per page',
+                      isActive: selectedMode == 'limerick',
+                      onTap: () {
+                        _tried(RevealItem.limerick);
+                        setStoryMode('limerick');
+                        onChanged();
+                      },
+                      primaryColor: const Color(0xFF4CD964),
+                      secondaryColor: const Color(0xFFB8F5C0),
+                    ),
                   ),
                 ],
                 // Superhero Mode — surfaced as a first-class story type for
@@ -756,19 +814,26 @@ class HeroStoryTypePage extends StatelessWidget {
                 // Full-width to read as a special, distinct path. Tapping it
                 // launches the costume/power flow instead of setting a mode.
                 if (onLaunchSuperhero != null &&
+                    reveal.shows(RevealItem.superhero) &&
                     (band.band == AgeBand.explorer ||
                         band.band == AgeBand.adventurer)) ...[
                   SizedBox(height: band.space(12)),
-                  ImageModeOrb(
-                    modeType: 'superhero',
-                    label: 'Superhero',
-                    subtitle: band.band == AgeBand.adventurer
-                        ? 'Design your own hero — real villain, real stakes'
-                        : 'Be the hero who saves the day!',
-                    isActive: wizardData.selectedScenario == 'superhero',
-                    onTap: () => onLaunchSuperhero!(),
-                    primaryColor: const Color(0xFFFFB300),
-                    secondaryColor: const Color(0xFFFF7043),
+                  _earned(
+                    RevealItem.superhero,
+                    ImageModeOrb(
+                      modeType: 'superhero',
+                      label: 'Superhero',
+                      subtitle: band.band == AgeBand.adventurer
+                          ? 'Design your own hero — real villain, real stakes'
+                          : 'Be the hero who saves the day!',
+                      isActive: wizardData.selectedScenario == 'superhero',
+                      onTap: () {
+                        _tried(RevealItem.superhero);
+                        onLaunchSuperhero!();
+                      },
+                      primaryColor: const Color(0xFFFFB300),
+                      secondaryColor: const Color(0xFFFF7043),
+                    ),
                   ),
                 ],
               ],

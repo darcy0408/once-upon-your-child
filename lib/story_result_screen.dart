@@ -38,6 +38,8 @@ import 'therapeutic_focus_options.dart';
 import 'services/progression_service.dart';
 import 'services/companion_unlock_service.dart';
 import 'services/reading_progress_service.dart';
+import 'services/reveal_ladder_service.dart';
+import 'widgets/new_reveal_bounce.dart';
 import 'services/story_sequel_store.dart';
 import 'widgets/companion_arrival_card.dart';
 import 'services/achievement_service.dart';
@@ -2300,7 +2302,26 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final key = _sequelStoryId ??
         widget.storyId ??
         'title-${widget.title.hashCode.toUnsigned(32)}';
-    unawaited(ReadingProgressService().markFinished(key));
+    unawaited(_countThenLoadEarned(key));
+  }
+
+  /// What this child has earned, read once this story has been counted, so
+  /// the story that earns "What happens next?" shows it straight away.
+  RevealProgress? _revealProgress;
+
+  Future<void> _countThenLoadEarned(String key) async {
+    await ReadingProgressService().markFinished(key);
+    final progress = await RevealLadderService().load();
+    if (mounted) setState(() => _revealProgress = progress);
+  }
+
+  bool get _whatHappensNextIsNew {
+    final wizard = _sequelWizardData;
+    final progress = _revealProgress;
+    if (wizard == null || progress == null) return false;
+    return progress
+        .forAge(wizard.characterAge)
+        .isFresh(RevealItem.whatHappensNext);
   }
 
   StorySequelContext? _restoredSequelContext;
@@ -2319,7 +2340,12 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     if (wizard == null || storyId == null || storyId.isEmpty) return false;
     if (widget.isInteractive ?? false) return false;
     if (wizard.selectedScenario == 'superhero') return false;
-    return true;
+    // Earned by reading: hidden until this child's numbers are in.
+    final progress = _revealProgress;
+    if (progress == null) return false;
+    return progress
+        .forAge(wizard.characterAge)
+        .shows(RevealItem.whatHappensNext);
   }
 
   Future<void> _restoreSequelContext() async {
@@ -2336,6 +2362,11 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final storyId = _sequelStoryId;
     if (wizard == null || storyId == null) return;
     _trackResultAction('what_happens_next_requested');
+    if (_whatHappensNextIsNew) {
+      unawaited(
+        RevealLadderService().markSeen(RevealItem.whatHappensNext),
+      );
+    }
     final clone = wizard.clone()
       ..sequelOfStoryId = storyId
       ..sequelOfTitle = widget.title;
@@ -5349,6 +5380,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     _showIllustrationUnlockSheet(context),
                 onTellMeAnother: _createAnotherStory,
                 onWhatHappensNext: _canContinueStory ? _startNextStory : null,
+                whatHappensNextIsNew: _whatHappensNextIsNew,
                 onReread: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -5398,6 +5430,9 @@ class _PostStoryActionBar extends StatelessWidget {
   /// "What happens next?" — carries this story on. Null when it cannot be
   /// continued (superhero, Pick a Path, or a story with nothing kept).
   final VoidCallback? onWhatHappensNext;
+
+  /// The child has just earned the button: it bounces until tried.
+  final bool whatHappensNextIsNew;
   final VoidCallback onReread;
   final VoidCallback? onSave; // null when already saved
   final VoidCallback onShare;
@@ -5417,6 +5452,7 @@ class _PostStoryActionBar extends StatelessWidget {
     required this.onUnlockIllustrations,
     required this.onTellMeAnother,
     this.onWhatHappensNext,
+    this.whatHappensNextIsNew = false,
     required this.onReread,
     required this.onSave,
     required this.onShare,
@@ -5580,7 +5616,10 @@ class _PostStoryActionBar extends StatelessWidget {
             // "What happens next?" — the first thing offered once the story
             // is finished, above the new-story button. Not shown mid-story.
             if (onWhatHappensNext != null && isOnEndPage) ...[
-              SizedBox(
+              if (whatHappensNextIsNew) const SizedBox(height: 10),
+              NewRevealBounce(
+                active: whatHappensNextIsNew,
+                child: SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
                   key: const Key('what_happens_next_button'),
@@ -5604,6 +5643,7 @@ class _PostStoryActionBar extends StatelessWidget {
                     elevation: 4,
                   ),
                 ),
+              ),
               ),
               const SizedBox(height: 8),
             ],
