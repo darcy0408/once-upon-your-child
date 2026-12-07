@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:printing/printing.dart';
 
+import 'models.dart';
 import 'models/local/story_local.dart';
+import 'models/local/story_local_adventure.dart';
+import 'pick_a_path_adventure_screen.dart';
 import 'providers/story_provider.dart';
 import 'providers/subscription_provider.dart';
 import 'services/story_analytics.dart';
@@ -197,7 +200,7 @@ class SavedStoriesScreen extends ConsumerWidget {
                             key: ValueKey(story.identifier),
                             story: story,
                             band: band,
-                            onTap: () => _openStory(context, story),
+                            onTap: () => _openStory(context, ref, story),
                             onToggleFavorite: () => _toggleFavorite(ref, story),
                             onDelete: () => _deleteStory(context, ref, story),
                             onShare: () => _shareStory(story),
@@ -229,7 +232,7 @@ class SavedStoriesScreen extends ConsumerWidget {
                           return _SwipeableStoryCard(
                             key: ValueKey(story.identifier),
                             story: story,
-                            onTap: () => _openStory(context, story),
+                            onTap: () => _openStory(context, ref, story),
                             onToggleFavorite: () => _toggleFavorite(ref, story),
                             onDelete: () => _deleteStory(context, ref, story),
                             onShare: () => _shareStory(story),
@@ -254,7 +257,35 @@ class SavedStoriesScreen extends ConsumerWidget {
     );
   }
 
-  void _openStory(BuildContext context, StoryLocal story) {
+  /// A half-read Pick a Path story carries on from the page it stopped at.
+  Future<void> _keepGoing(
+      BuildContext context, WidgetRef ref, StoryLocal story) async {
+    final hero = story.characters.isNotEmpty
+        ? story.characters.first
+        : Character(id: '', name: 'Hero', age: 8, role: 'Hero');
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PickAPathAdventureScreen(
+          // Only starting a new story needs the account id; reopening
+          // one is authorised by the signed-in session.
+          userId: '',
+          character: hero,
+          theme: story.theme,
+          tone: story.tone ?? 'whimsical',
+          length: story.length ?? 'medium',
+          existingStoryId: story.storyId,
+        ),
+      ),
+    );
+    // The story has moved on (or finished), so show it as it is now.
+    await ref.read(storyListProvider.notifier).refresh();
+  }
+
+  void _openStory(BuildContext context, WidgetRef ref, StoryLocal story) {
+    if (story.opensInPickAPath && story.storyId.isNotEmpty) {
+      _keepGoing(context, ref, story);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => StoryResultScreen(
@@ -766,10 +797,14 @@ class _SwipeableStoryTile extends StatelessWidget {
               fontSize: 14,
             ),
           ),
-          subtitle: charName != null
-              ? Text(charName,
-                  style: const TextStyle(color: Colors.white60, fontSize: 12))
-              : null,
+          subtitle: story.isUnfinishedAdventure
+              ? const Text('Not finished yet. Tap to keep going.',
+                  style: TextStyle(color: Colors.amber, fontSize: 12))
+              : charName != null
+                  ? Text(charName,
+                      style: const TextStyle(
+                          color: Colors.white60, fontSize: 12))
+                  : null,
           leading: Container(
             width: 40,
             height: 40,
@@ -789,7 +824,13 @@ class _SwipeableStoryTile extends StatelessWidget {
             children: [
               if (story.isFavorite)
                 const Icon(Icons.favorite, color: Colors.red, size: 16),
-              if (story.isInteractive)
+              if (story.isUnfinishedAdventure)
+                const Padding(
+                  padding: EdgeInsets.only(left: 4),
+                  child: Icon(Icons.play_circle_fill,
+                      color: Colors.amber, size: 18, semanticLabel: 'Keep going'),
+                )
+              else if (story.isInteractive)
                 const Padding(
                   padding: EdgeInsets.only(left: 4),
                   child: Icon(Icons.touch_app, color: Colors.white60, size: 16),
