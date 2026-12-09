@@ -37,6 +37,10 @@ import 'models.dart';
 import 'therapeutic_focus_options.dart';
 import 'services/progression_service.dart';
 import 'services/companion_unlock_service.dart';
+import 'services/reading_progress_service.dart';
+import 'services/reveal_ladder_service.dart';
+import 'widgets/new_reveal_bounce.dart';
+import 'services/story_sequel_store.dart';
 import 'widgets/companion_arrival_card.dart';
 import 'services/achievement_service.dart';
 import 'config/environment.dart';
@@ -103,6 +107,10 @@ class StoryResultScreen extends ConsumerStatefulWidget {
   final List<dynamic>? companionCharacters;
   final String? customElements;
   final WizardData? wizardData;
+
+  /// The server's id for this story, when it was just written. Lets
+  /// "What happens next" ask for a story that carries on from this one.
+  final String? backendStoryId;
 
   /// Base64-encoded cover illustration restored from a saved story. When set,
   /// the cover renders directly without contacting the backend.
@@ -181,6 +189,7 @@ class StoryResultScreen extends ConsumerStatefulWidget {
     this.companionCharacters,
     this.customElements,
     this.wizardData,
+    this.backendStoryId,
     this.persistedCoverImageBase64,
     this.persistedPageIllustrationsJson,
     this.sagaNextHook,
@@ -743,6 +752,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     _loadCachedColoringPages();
     _decodeInlineIllustrations();
     _restoreReadingProgress();
+    _restoreSequelContext();
     _loadQualityData();
     if (widget.trackStoryCreation) {
       _trackStoryCreation(); // Track that user created a story, check for unlocks
@@ -757,10 +767,11 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       _maybeStartPerPagePrefetcher();
     });
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      // Auto-save Sprout-band stories. We use the age-band helper rather than
-      // a raw age comparison because widget.characterAge can be the wizard
-      // default (8) when the user is actually a Sprout — fall back to the
-      // user_age pref so the gate still fires.
+      // Every new story is saved to the library, so a child can always come
+      // back to it. Sprout keeps its golden-ticket moment; older bands save
+      // quietly. We use the age-band helper rather than a raw age comparison
+      // because widget.characterAge can be the wizard default (8) when the
+      // user is actually a Sprout — fall back to the user_age pref.
       if (!mounted || _isSaved || widget.storyId != null) return;
       var age = widget.characterAge;
       if (age == null || age >= 6) {
@@ -771,11 +782,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         } catch (_) {}
       }
       final resolvedAge = age ?? 99;
-      if (ageBandFromAge(resolvedAge) == AgeBand.sprout &&
-          !_isSaved &&
-          widget.storyId == null &&
-          mounted) {
-        await _saveStory();
+      if (!_isSaved && widget.storyId == null && mounted) {
+        await _saveStory(
+          silent: ageBandFromAge(resolvedAge) != AgeBand.sprout,
+        );
       }
     });
   }
@@ -2190,10 +2200,13 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     return jsonEncode(entries);
   }
 
-  Future<void> _saveStory() async {
+  /// Saves this story to the library. [silent] is the automatic save: no
+  /// golden ticket, and a failure is logged instead of shown, because the
+  /// child did not ask for anything.
+  Future<void> _saveStory({bool silent = false}) async {
     // If storyId is present, it might already be saved or we can't save a new one easily without checking.
     // But usually in Wizard flow, storyId is null.
-    if (widget.storyId == null) {
+    if (widget.storyId == null && !_isSaved) {
       try {
         final characters = _character != null
             ? [_character!]
@@ -2238,6 +2251,14 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           // story still offers the "Why this story? 💛" disclosure.
           ..practiced = widget.practicedFocus;
         await _offlineService.saveStory(storyLocal);
+        final backendStoryId = widget.backendStoryId;
+        if (backendStoryId != null && widget.wizardData != null) {
+          await _sequelStore.save(
+            localStoryId: storyLocal.identifier,
+            backendStoryId: backendStoryId,
+            wizardData: widget.wizardData!,
+          );
+        }
         // saveStory assigns a millisecond-timestamp storyId in-place when the
         // incoming record has none — capture it so _toggleFavorite (and any
         // other post-save action) can act on the new local row.
@@ -2254,7 +2275,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             '✅ Story saved locally with Rhyme: ${widget.isRhyming}, Learn: ${widget.isLearningToReadMode}');
       } catch (e) {
         debugPrint('❌ Failed to save story locally: $e');
-        if (mounted) {
+        if (mounted && !silent) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Could not save story: $e')),
           );
@@ -2263,7 +2284,129 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       }
     }
 
-    _showGoldenTicketAnimation();
+    if (!silent && mounted) _showGoldenTicketAnimation();
+  }
+
+  // "What happens next". A story that was just written carries its own
+  // choices and server id on the widget; a saved story re-opened later gets
+  // them back from [StorySequelStore].
+  static const StorySequelStore _sequelStore = StorySequelStore();
+
+  bool _countedAsFinished = false;
+
+  /// The child reached the end: count this story once towards what they have
+  /// earned. Re-opening the same story later does not count it again.
+  void _markStoryFinished() {
+    if (_countedAsFinished) return;
+    _countedAsFinished = true;
+    final key = _sequelStoryId ??
+        widget.storyId ??
+        'title-${widget.title.hashCode.toUnsigned(32)}';
+    unawaited(_countThenLoadEarned(key));
+  }
+
+  /// What this child has earned, read once this story has been counted, so
+  /// the story that earns "What happens next?" shows it straight away.
+  RevealProgress? _revealProgress;
+
+  Future<void> _countThenLoadEarned(String key) async {
+    await ReadingProgressService().markFinished(key);
+    final progress = await RevealLadderService().load();
+    if (mounted) setState(() => _revealProgress = progress);
+  }
+
+  bool get _whatHappensNextIsNew {
+    final wizard = _sequelWizardData;
+    final progress = _revealProgress;
+    if (wizard == null || progress == null) return false;
+    return progress
+        .forAge(wizard.characterAge)
+        .isFresh(RevealItem.whatHappensNext);
+  }
+
+  StorySequelContext? _restoredSequelContext;
+
+  WizardData? get _sequelWizardData =>
+      widget.wizardData ?? _restoredSequelContext?.wizardData;
+
+  String? get _sequelStoryId =>
+      widget.backendStoryId ?? _restoredSequelContext?.backendStoryId;
+
+  /// Superhero stories carry on through their saga, and Pick a Path through
+  /// its chapters, so the button is for ordinary stories only.
+  bool get _canContinueStory {
+    final wizard = _sequelWizardData;
+    final storyId = _sequelStoryId;
+    if (wizard == null || storyId == null || storyId.isEmpty) return false;
+    if (widget.isInteractive ?? false) return false;
+    if (wizard.selectedScenario == 'superhero') return false;
+    // Earned by reading: hidden until this child's numbers are in.
+    final progress = _revealProgress;
+    if (progress == null) return false;
+    return progress
+        .forAge(wizard.characterAge)
+        .shows(RevealItem.whatHappensNext);
+  }
+
+  Future<void> _restoreSequelContext() async {
+    final id = widget.storyId;
+    if (id == null || widget.wizardData != null) return;
+    final restored = await _sequelStore.load(id);
+    if (restored != null && mounted) {
+      setState(() => _restoredSequelContext = restored);
+    }
+  }
+
+  void _startNextStory() {
+    final wizard = _sequelWizardData;
+    final storyId = _sequelStoryId;
+    if (wizard == null || storyId == null) return;
+    _trackResultAction('what_happens_next_requested');
+    if (_whatHappensNextIsNew) {
+      unawaited(
+        RevealLadderService().markSeen(RevealItem.whatHappensNext),
+      );
+    }
+    final clone = wizard.clone()
+      ..sequelOfStoryId = storyId
+      ..sequelOfTitle = widget.title;
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+      builder: (_) => WizardStoryScreen(
+        initialStep: 1,
+        initialWizardData: clone,
+      ),
+    ));
+  }
+
+  bool _refreshingSavedArt = false;
+
+  /// A story is saved the moment it opens, before most of its pictures exist.
+  /// Called at the end of the story and on the way out, this adds whatever
+  /// pictures have arrived since, so the saved copy is not text-only.
+  Future<void> _refreshSavedArt() async {
+    final id = _savedLocalStoryId;
+    if (id == null || widget.storyId != null || _refreshingSavedArt) return;
+    _refreshingSavedArt = true;
+    try {
+      final cover = await _captureCoverImageBase64();
+      final pages = await _capturePageIllustrationsJson();
+      if (cover == null && pages == null) return;
+      // Re-read the row: the child may have hearted the story since the save.
+      final saved = await _offlineService.getStory(id);
+      if (saved == null) return;
+      if ((cover == null || cover == saved.coverImageBase64) &&
+          (pages == null || pages == saved.pageIllustrationsJson)) {
+        return;
+      }
+      saved
+        ..coverImageBase64 = cover ?? saved.coverImageBase64
+        ..pageIllustrationsJson = pages ?? saved.pageIllustrationsJson;
+      await _offlineService.saveStory(saved);
+    } catch (e) {
+      debugPrint('Could not add pictures to the saved story: $e');
+    } finally {
+      _refreshingSavedArt = false;
+    }
   }
 
   void _showGoldenTicketAnimation() {
@@ -2910,6 +3053,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       }
 
       unawaited(_saveReadingProgress());
+      if (_currentPageIndex >= _totalPages - 1) {
+        unawaited(_refreshSavedArt());
+        _markStoryFinished();
+      }
     }
   }
 
@@ -2980,6 +3127,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final atEnd = metrics.pixels >= metrics.maxScrollExtent - endTolerance;
     if (atEnd != _readerScrolledToEnd && mounted) {
       setState(() => _readerScrolledToEnd = atEnd);
+      if (atEnd) {
+        unawaited(_refreshSavedArt());
+        _markStoryFinished();
+      }
     }
     return false;
   }
@@ -3006,6 +3157,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     // Capture the navigator before the async gap so we never touch a
     // possibly-stale context afterwards.
     final navigator = Navigator.of(context);
+    await _refreshSavedArt();
     // Preload saved characters so the wizard's HeroCreatorStep can pick its
     // "welcome back" grid synchronously in initState — without them it falls
     // back to the blank create-a-hero form and the child (or a sibling
@@ -4088,6 +4240,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     required AgeBandThemeData band,
     required bool isSprout,
   }) {
+    // "What happens next?" lives in the action bar under the book, where it
+    // is on screen without scrolling inside the last page.
     final ctas = <_EndCta>[];
     if (widget.wizardData != null) {
       ctas.add(_EndCta(
@@ -4098,6 +4252,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         icon: Icons.auto_stories_rounded,
         onTap: () {
           final clone = widget.wizardData!.clone();
+          clone.sequelOfStoryId = null;
+          clone.sequelOfTitle = null;
           clone.selectedScenario = null;
           clone.selectedEmotionChips = [];
           clone.selectedFeeling = null;
@@ -4122,7 +4278,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           Navigator.of(context).pushReplacement(MaterialPageRoute(
             builder: (_) => WizardStoryScreen(
               initialStep: 1,
-              initialWizardData: widget.wizardData!.clone(),
+              initialWizardData: widget.wizardData!.clone()
+                ..sequelOfStoryId = null
+                ..sequelOfTitle = null,
             ),
           ));
         },
@@ -5221,6 +5379,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 onUnlockIllustrations: () =>
                     _showIllustrationUnlockSheet(context),
                 onTellMeAnother: _createAnotherStory,
+                onWhatHappensNext: _canContinueStory ? _startNextStory : null,
+                whatHappensNextIsNew: _whatHappensNextIsNew,
                 onReread: () => Navigator.push(
                   context,
                   MaterialPageRoute(
@@ -5266,6 +5426,13 @@ class _PostStoryActionBar extends StatelessWidget {
   final bool hasExplicitlyRated;
   final VoidCallback onUnlockIllustrations;
   final VoidCallback onTellMeAnother;
+
+  /// "What happens next?" — carries this story on. Null when it cannot be
+  /// continued (superhero, Pick a Path, or a story with nothing kept).
+  final VoidCallback? onWhatHappensNext;
+
+  /// The child has just earned the button: it bounces until tried.
+  final bool whatHappensNextIsNew;
   final VoidCallback onReread;
   final VoidCallback? onSave; // null when already saved
   final VoidCallback onShare;
@@ -5284,6 +5451,8 @@ class _PostStoryActionBar extends StatelessWidget {
     required this.hasExplicitlyRated,
     required this.onUnlockIllustrations,
     required this.onTellMeAnother,
+    this.onWhatHappensNext,
+    this.whatHappensNextIsNew = false,
     required this.onReread,
     required this.onSave,
     required this.onShare,
@@ -5441,6 +5610,40 @@ class _PostStoryActionBar extends StatelessWidget {
                       ),
                     ),
                 ],
+              ),
+              const SizedBox(height: 8),
+            ],
+            // "What happens next?" — the first thing offered once the story
+            // is finished, above the new-story button. Not shown mid-story.
+            if (onWhatHappensNext != null && isOnEndPage) ...[
+              if (whatHappensNextIsNew) const SizedBox(height: 10),
+              NewRevealBounce(
+                active: whatHappensNextIsNew,
+                child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  key: const Key('what_happens_next_button'),
+                  onPressed: onWhatHappensNext,
+                  icon: Icon(Icons.arrow_circle_right_rounded,
+                      size: primaryCtaFontSize + 6),
+                  label: Text(
+                    'What happens next?',
+                    style: TextStyle(
+                      fontSize: primaryCtaFontSize,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: band.uiFontFamily,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFFD54F),
+                    foregroundColor: const Color(0xFF2A1048),
+                    padding: EdgeInsets.symmetric(
+                        vertical: primaryCtaVerticalPadding),
+                    shape: const StadiumBorder(),
+                    elevation: 4,
+                  ),
+                ),
+              ),
               ),
               const SizedBox(height: 8),
             ],

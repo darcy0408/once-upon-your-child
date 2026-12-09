@@ -16,6 +16,13 @@ class StoryLocal {
   String? wisdomGem;
   String? charactersJson;
 
+  // Pick a Path progress, mirroring story_local_io.dart, so the library
+  // can tell a half-read adventure from a finished one.
+  int? currentSegmentNumber;
+  bool isCompleted = false;
+  String? tone;
+  String? length;
+
   // Persisted illustrations so a re-opened story shows its pictures without
   // regenerating them (regeneration costs server money/time).
   String? coverImageBase64; // base64 of the cover illustration bytes
@@ -47,6 +54,12 @@ class StoryLocal {
       ..isInteractive = json['isInteractive'] == true
       ..wisdomGem = json['wisdomGem']?.toString()
       ..charactersJson = json['charactersJson']?.toString()
+      ..currentSegmentNumber = json['currentSegmentNumber'] is int
+          ? json['currentSegmentNumber'] as int
+          : null
+      ..isCompleted = json['isCompleted'] == true
+      ..tone = json['tone']?.toString()
+      ..length = json['length']?.toString()
       ..coverImageBase64 = json['coverImageBase64']?.toString()
       ..pageIllustrationsJson = json['pageIllustrationsJson']?.toString()
       ..pagesJson = _encodePagesFromJson(
@@ -103,6 +116,10 @@ class StoryLocal {
       'isInteractive': isInteractive,
       'wisdomGem': wisdomGem,
       'charactersJson': charactersJson,
+      'currentSegmentNumber': currentSegmentNumber,
+      'isCompleted': isCompleted,
+      'tone': tone,
+      'length': length,
       'coverImageBase64': coverImageBase64,
       'pageIllustrationsJson': pageIllustrationsJson,
       'pagesJson': pagesJson,

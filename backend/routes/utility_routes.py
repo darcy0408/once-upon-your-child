@@ -19,11 +19,49 @@ from ..middleware.auth import (
     require_owner,
     token_version_matches,
 )
+from ..models.story_finish import StoryFinish
 from ..models.user import User
 from ..openrouter_image_generator import OpenRouterImageGenerator
 from ..quality_service import StoryQualityService
 from ..utils.app_helpers import is_production
 from ..utils.audit import audit_log
+
+# Finished-story record: ids are app-made (uuids, profile ids), never free text.
+_FINISH_ID_MAX_CHARS = 64
+_MAX_FINISH_KEYS_PER_REQUEST = 100
+_MAX_FINISHES_PER_CHILD = 2000
+
+
+def _clean_finish_id(value, *, allow_empty: bool):
+    """A story key or child-profile id, or None when it is not a safe one."""
+    if value is None:
+        return "" if allow_empty else None
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value:
+        return "" if allow_empty else None
+    if len(value) > _FINISH_ID_MAX_CHARS:
+        return None
+    if not all(ch.isascii() and (ch.isalnum() or ch in "-_") for ch in value):
+        return None
+    return value
+
+
+def _stories_finished_payload(user_id: str, child_profile_id: str) -> dict:
+    keys = [
+        row.story_key
+        for row in StoryFinish.query.filter_by(
+            user_id=user_id, child_profile_id=child_profile_id
+        )
+        .order_by(StoryFinish.id)
+        .all()
+    ]
+    return {
+        "child_profile_id": child_profile_id,
+        "stories_finished_count": len(keys),
+        "story_keys": keys,
+    }
 
 
 def _blocklist_jti(jti: str, exp: int, logger) -> None:
@@ -618,6 +656,67 @@ def create_utility_blueprint(logger, log_error, limiter=None):
                 details={"user_id": user_id, "error_class": e.__class__.__name__},
             )
             return jsonify({"error": "Failed to record story creation"}), 500
+
+    @utility_bp.route("/users/<string:user_id>/stories-finished", methods=["GET"])
+    @require_auth
+    @require_owner("user_id")
+    def get_stories_finished(user_id: str):
+        """Which stories this child has read to the end."""
+        child = _clean_finish_id(request.args.get("child_profile_id"), allow_empty=True)
+        if child is None:
+            return jsonify({"error": "Invalid child_profile_id"}), 400
+        return jsonify(_stories_finished_payload(user_id, child)), 200
+
+    @utility_bp.route("/users/<string:user_id>/stories-finished", methods=["POST"])
+    @require_auth
+    @require_owner("user_id")
+    def record_stories_finished(user_id: str):
+        """Record stories read to the end. Safe to send the same one twice."""
+        payload = request.get_json(silent=True) or {}
+        child = _clean_finish_id(payload.get("child_profile_id"), allow_empty=True)
+        raw_keys = payload.get("story_keys")
+        if child is None or not isinstance(raw_keys, list):
+            return jsonify({"error": "Invalid request"}), 400
+        if len(raw_keys) > _MAX_FINISH_KEYS_PER_REQUEST:
+            return jsonify({"error": "Too many stories in one request"}), 400
+        keys = []
+        for raw in raw_keys:
+            key = _clean_finish_id(raw, allow_empty=False)
+            if key is None:
+                return jsonify({"error": "Invalid story key"}), 400
+            if key not in keys:
+                keys.append(key)
+
+        try:
+            known = {
+                row.story_key
+                for row in StoryFinish.query.filter_by(
+                    user_id=user_id, child_profile_id=child
+                ).all()
+            }
+            room = _MAX_FINISHES_PER_CHILD - len(known)
+            for key in keys:
+                if key in known or room <= 0:
+                    continue
+                db.session.add(
+                    StoryFinish(user_id=user_id, child_profile_id=child, story_key=key)
+                )
+                known.add(key)
+                room -= 1
+            db.session.commit()
+        except IntegrityError:
+            # Two devices sent the same story at once; the row is there.
+            db.session.rollback()
+        except Exception as e:
+            db.session.rollback()
+            log_error(
+                error_type="record_stories_finished_failed",
+                message=str(e),
+                details={"user_id": user_id, "error_class": e.__class__.__name__},
+            )
+            return jsonify({"error": "Failed to record finished stories"}), 500
+
+        return jsonify(_stories_finished_payload(user_id, child)), 200
 
     @utility_bp.route("/usage/summary", methods=["GET"])
     @require_auth

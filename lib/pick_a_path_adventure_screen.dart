@@ -6,13 +6,14 @@ import 'package:flutter/services.dart';
 import 'models.dart';
 import 'services/app_tts_service.dart';
 import 'services/api_service_manager.dart';
-import 'storage_service.dart';
+import 'story_result_screen.dart';
 import 'services/interactive_story_analytics.dart';
 import 'services/interactive_story_service.dart';
 import 'services/chronicle_service.dart';
 import 'services/isar_service.dart';
 import 'services/logger_service.dart';
 import 'services/offline_story_service.dart';
+import 'services/reading_progress_service.dart';
 import 'services/companion_unlock_service.dart';
 import 'theme/age_band_theme.dart';
 import 'package:story_weaver_app/widgets/app_button.dart';
@@ -28,6 +29,38 @@ import 'widgets/crisis_resources_panel.dart';
 import 'utils/choice_question.dart';
 import 'utils/input_sanitizer.dart';
 import 'theme/app_theme.dart';
+
+/// One save of a Pick a Path story: where the reader is and everything read
+/// so far.
+class AdventureProgress {
+  const AdventureProgress({
+    required this.storyId,
+    required this.title,
+    required this.theme,
+    required this.tone,
+    required this.length,
+    required this.segmentNumber,
+    required this.isCompleted,
+    required this.createdAt,
+    required this.storyText,
+    required this.inventory,
+    required this.state,
+    required this.characters,
+  });
+
+  final String storyId;
+  final String title;
+  final String theme;
+  final String tone;
+  final String length;
+  final int segmentNumber;
+  final bool isCompleted;
+  final DateTime createdAt;
+  final String storyText;
+  final List<InventoryItemData> inventory;
+  final StoryStateData? state;
+  final List<Character> characters;
+}
 
 /// Pick-A-Path Adventures: Interactive stories with inventory, state tracking, and age-calibrated content
 class PickAPathAdventureScreen extends StatefulWidget {
@@ -52,6 +85,8 @@ class PickAPathAdventureScreen extends StatefulWidget {
     this.worldBible,
     this.conflictHook,
     this.sensoryPalette,
+    this.saveProgress,
+    this.finishedStoryReader,
   });
 
   final String userId;
@@ -84,6 +119,14 @@ class PickAPathAdventureScreen extends StatefulWidget {
   final String? conflictHook;
   final String? sensoryPalette;
 
+  /// Where each page's save goes. Defaults to the library on this device;
+  /// tests pass their own.
+  final Future<void> Function(AdventureProgress progress)? saveProgress;
+
+  /// What a reopened story that turns out to be finished is read in.
+  /// Defaults to the story reader; tests pass their own.
+  final Widget Function(String title, String storyText)? finishedStoryReader;
+
   @override
   State<PickAPathAdventureScreen> createState() =>
       _PickAPathAdventureScreenState();
@@ -92,7 +135,6 @@ class PickAPathAdventureScreen extends StatefulWidget {
 class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
   final ScrollController _scrollController = ScrollController();
   final InteractiveStoryService _storyService = const InteractiveStoryService();
-  final StorageService _storageService = StorageService();
 
   String? _storyId;
   String? _storyTitle;
@@ -126,9 +168,23 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
   // Accumulated text for the current chapter (used for Chronicle summarization)
   final StringBuffer _chapterTextBuffer = StringBuffer();
 
+  // The story as this reader travelled it, one entry per page, without
+  // the choice markers. This is what the library keeps.
+  final List<String> _pathText = [];
+
+  void _rememberSegment() {
+    final content = _currentSegment?.content.trim() ?? '';
+    if (content.isNotEmpty) _pathText.add(content);
+  }
+
   // Stable creation timestamp for the persisted in-progress record, so repeated
   // saves of the same adventure don't churn its createdAt / sort order.
-  final DateTime _startedAt = DateTime.now();
+  DateTime _startedAt = DateTime.now();
+
+  // A reopened story keeps the length it was started with, whatever the
+  // library record says.
+  String? _resumedLength;
+  String get _length => _resumedLength ?? widget.length;
 
   bool get _isChronicleMode => widget.chronicleId != null;
 
@@ -229,7 +285,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
   }
 
   int get _targetSegmentCount {
-    switch (widget.length) {
+    switch (_length) {
       case 'short':
         return 3;
       case 'long':
@@ -308,6 +364,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
       }
 
       _chapterTextBuffer.write(_currentSegment?.content ?? '');
+      _rememberSegment();
 
       // A Pick a Path story counts toward unlocks like any other story.
       // Counted here, once, when a new story starts; a resumed story does
@@ -330,7 +387,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
       );
 
       _scrollToBottom();
-      unawaited(_persistProgress());
+      _saveAfterSegment();
     } on InteractiveStoryException catch (e, s) {
       _handleError(_storyTroubleMessage, _startNewStory,
           cause: e, stackTrace: s);
@@ -355,6 +412,26 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
     });
 
     try {
+      // The whole story so far: its title, every page already read, and
+      // whether it was in fact finished.
+      final full = await _runWithAuthRetry(() {
+        return _storyService.getStory(widget.existingStoryId!);
+      });
+      if (!mounted) return;
+      _pathText
+        ..clear()
+        ..addAll(full.segments
+            .map((s) => s.content.trim())
+            .where((text) => text.isNotEmpty));
+      if (full.title.isNotEmpty) _storyTitle = full.title;
+      _startedAt = full.createdAt;
+      _resumedLength = full.length;
+
+      if (full.isCompleted && full.segments.isNotEmpty) {
+        await _openFinishedStory(full);
+        return;
+      }
+
       final response = await _runWithAuthRetry(() {
         return _storyService.resumeStory(widget.existingStoryId!);
       });
@@ -380,6 +457,37 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
     } catch (e, s) {
       _handleError(_storyTroubleMessage, _resumeStory, cause: e, stackTrace: s);
     }
+  }
+
+  /// A story that was already finished has nothing left to choose, so it
+  /// opens in the reader. Its full text is saved first: stories finished
+  /// before the library kept Pick a Path text were stored empty.
+  Future<void> _openFinishedStory(InteractiveStoryData full) async {
+    setState(() {
+      _storyId = full.id.isNotEmpty ? full.id : widget.existingStoryId;
+      _currentSegment = full.segments.last;
+      _inventory = full.inventory;
+      _state = full.state;
+      _isCompleted = true;
+    });
+    await _persistProgress();
+    if (!mounted) return;
+    final title = _storyTitle ?? '${widget.character.name}\'s Adventure';
+    final storyText = _pathText.join('\n\n');
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) =>
+            widget.finishedStoryReader?.call(title, storyText) ??
+            StoryResultScreen(
+              title: title,
+              storyText: storyText,
+              characterName: widget.character.name,
+              storyId: _storyId,
+              characterAge: widget.character.age,
+              isInteractive: true,
+            ),
+      ),
+    );
   }
 
   /// Child-safe copy for the story-server failures a reader can do nothing
@@ -536,9 +644,10 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
 
       _chapterTextBuffer.write('\n\n[Choice: ${choice.text}]\n\n');
       _chapterTextBuffer.write(_currentSegment?.content ?? '');
+      _rememberSegment();
 
       _scrollToBottom();
-      unawaited(_persistProgress());
+      _saveAfterSegment();
 
       if (_isCompleted) {
         unawaited(
@@ -623,9 +732,10 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
 
       _chapterTextBuffer.write('\n\n[Choice: $text]\n\n');
       _chapterTextBuffer.write(_currentSegment?.content ?? '');
+      _rememberSegment();
 
       _scrollToBottom();
-      unawaited(_persistProgress());
+      _saveAfterSegment();
 
       if (_isCompleted) {
         unawaited(
@@ -739,9 +849,10 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
 
       _chapterTextBuffer.write('\n\n');
       _chapterTextBuffer.write(_currentSegment?.content ?? '');
+      _rememberSegment();
 
       _scrollToBottom();
-      unawaited(_persistProgress());
+      _saveAfterSegment();
 
       if (_isCompleted) {
         unawaited(
@@ -815,100 +926,83 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
     });
   }
 
-  /// Persists the current in-progress adventure to local storage after every
-  /// segment so closing the app / going offline mid-branch no longer orphans
-  /// the story. The record is keyed by [_storyId]; saving with isCompleted=true
-  /// removes it from the in-progress list (getInProgressStories filters on
-  /// isCompleted=false), which is how progress is "cleared" on completion.
+  /// Saves the adventure to the library after every page: the text read so
+  /// far and where the reader is. The library is where a half-read story is
+  /// reopened from, and where a finished one is read again, so there is no
+  /// separate save step. The record is keyed by [_storyId].
   ///
-  /// Best-effort: storage failures never block the reader.
-  ///
-  /// TODO(audit): no resume-picker UI yet — getInProgressStories() is now
-  /// populated but nothing surfaces these saved adventures for the user to
-  /// resume from. Wire a picker (e.g. on the home screen) in a follow-up.
-  /// TODO(audit): outbound sync / connectivity listener (push locally-saved
-  /// progress back to the backend when the network returns) is intentionally
-  /// deferred — not built here.
-  Future<void> _persistProgress() async {
+  /// Returns whether the save worked. A failure never blocks the reader.
+  Future<bool> _persistProgress() async {
     final storyId = _storyId;
     final segment = _currentSegment;
-    if (storyId == null || storyId.isEmpty || segment == null) return;
+    if (storyId == null || storyId.isEmpty || segment == null) return false;
 
     try {
-      final isar = await IsarService.getInstance();
-      final service = OfflineStoryService(isar);
-      // The service builds the platform-appropriate StoryLocal internally so
-      // shared screen code stays free of the io-only interactive fields that
-      // the web stub model does not define.
-      await service.saveInteractiveProgressFields(
+      await (widget.saveProgress ?? _saveToLibrary)(AdventureProgress(
         storyId: storyId,
         title: _storyTitle ?? '${widget.character.name}\'s Adventure',
         theme: widget.theme,
         tone: widget.tone,
-        length: widget.length,
-        currentSegmentNumber: segment.segmentNumber,
+        length: _length,
+        segmentNumber: segment.segmentNumber,
         isCompleted: _isCompleted,
         createdAt: _startedAt,
+        storyText: _pathText.join('\n\n'),
         inventory: _inventory,
         state: _state,
         characters: [widget.character],
-      );
+      ));
+      return true;
     } catch (_) {
-      // Persistence is best-effort; never surface storage errors to the reader.
+      return false;
     }
   }
 
-  Future<void> _saveStory() async {
-    if (_storyId == null || _currentSegment == null) return;
+  static Future<void> _saveToLibrary(AdventureProgress progress) async {
+    final isar = await IsarService.getInstance();
+    // The service builds the platform-appropriate StoryLocal internally.
+    await OfflineStoryService(isar).saveInteractiveProgressFields(
+      storyId: progress.storyId,
+      title: progress.title,
+      theme: progress.theme,
+      tone: progress.tone,
+      length: progress.length,
+      currentSegmentNumber: progress.segmentNumber,
+      isCompleted: progress.isCompleted,
+      createdAt: progress.createdAt,
+      storyText: progress.storyText,
+      inventory: progress.inventory,
+      state: progress.state,
+      characters: progress.characters,
+    );
+  }
 
-    setState(() => _isSaving = true);
+  /// After each new page: a plain save while the story is under way; at
+  /// the end, the story counts as one this child finished and the finished
+  /// text is saved.
+  void _saveAfterSegment() {
+    if (!_isCompleted) {
+      unawaited(_persistProgress());
+      return;
+    }
+    final storyId = _storyId;
+    if (storyId != null && storyId.isNotEmpty) {
+      unawaited(ReadingProgressService().markFinished(storyId));
+    }
+    unawaited(_saveFinishedStory());
+  }
 
-    try {
-      // Get full story from API
-      final fullStory = await _storyService.getStory(_storyId!);
-
-      // MT-382(a): persist the WHOLE traversed adventure, not just the
-      // segment on screen. The server returns every generated segment in
-      // path order; fall back to the locally-accumulated chapter text
-      // (empty only on resume) and lastly to the segment on screen.
-      final String completeText;
-      if (fullStory.segments.isNotEmpty) {
-        completeText = fullStory.segments.map((s) => s.content).join('\n\n');
-      } else if (_chapterTextBuffer.isNotEmpty) {
-        completeText = _chapterTextBuffer.toString();
-      } else {
-        completeText = _currentSegment!.content;
-      }
-
-      final savedStory = SavedStory(
-        id: _storyId!,
-        title: _storyTitle ?? fullStory.title,
-        storyText: completeText,
-        theme: widget.theme,
-        characters: [widget.character],
-        createdAt: fullStory.createdAt,
-        isInteractive: true,
-        isFavorite: false,
-      );
-
-      await _storageService.saveStory(savedStory);
-
-      if (!mounted) return;
-      setState(() {
-        _isSaving = false;
-        _storySaved = true;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Story saved to your library!'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-    } catch (e, s) {
-      LoggerService.error('PickAPath: saving the story failed', e, s);
-      if (!mounted) return;
-      setState(() => _isSaving = false);
+  /// Saves the finished story. [announce] is the retry button: only then is
+  /// a failure shown, because otherwise the child did not ask for anything.
+  Future<void> _saveFinishedStory({bool announce = false}) async {
+    if (mounted) setState(() => _isSaving = true);
+    final saved = await _persistProgress();
+    if (!mounted) return;
+    setState(() {
+      _isSaving = false;
+      _storySaved = saved;
+    });
+    if (!saved && announce) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(_isYoung
@@ -1837,10 +1931,12 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
           ),
         ],
         const SizedBox(height: 24),
-        if (!_storySaved) ...[
+        // The story saves itself; the button is only there to try again
+        // when that save did not work.
+        if (!_storySaved && !_isSaving) ...[
           AppButton.primary(
             label: saveLabel,
-            onPressed: _isSaving ? null : _saveStory,
+            onPressed: () => _saveFinishedStory(announce: true),
           ),
           const SizedBox(height: 12),
         ],

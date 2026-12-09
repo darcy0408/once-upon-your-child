@@ -149,6 +149,12 @@ class WizardData {
   // Creator band (12-14): optional reflection prompt from character creation
   String? characterDesire; // e.g. "What does your character want more than anything?"
 
+  /// "What happens next": the server id and title of the story the next one
+  /// carries on from. Set only by that button, for one story; deliberately
+  /// not in [toJson], so a restored draft never continues a story by surprise.
+  String? sequelOfStoryId;
+  String? sequelOfTitle;
+
   /// Returns a deep copy of this WizardData.
   WizardData clone() {
     final c = WizardData();
@@ -215,6 +221,8 @@ class WizardData {
     c.heroPortraitUrl = heroPortraitUrl;
     c.heroNemesisId = heroNemesisId;
     c.characterDesire = characterDesire;
+    c.sequelOfStoryId = sequelOfStoryId;
+    c.sequelOfTitle = sequelOfTitle;
     return c;
   }
 
@@ -333,6 +341,25 @@ class WizardData {
       d.selectedHairStyle = (a['hair'] as String?) ?? '';
       d.selectedSkinTone = (a['skin'] as String?) ?? '';
       d.selectedOutfit = (a['outfit'] as String?) ?? '';
+    }
+    // The hero's and pets' pictures. [toJson] has always written these; they
+    // were never read back, so a restored hero came back as a blank circle.
+    try {
+      if (json['generated_avatar'] is Map) {
+        d.generatedAvatar = GeneratedAvatar.fromJson(
+          Map<String, dynamic>.from(json['generated_avatar'] as Map),
+        );
+      }
+      if (json['petAvatars'] is Map) {
+        d.petAvatars = (json['petAvatars'] as Map).map(
+          (k, v) => MapEntry(
+            k as String,
+            GeneratedAvatar.fromJson(Map<String, dynamic>.from(v as Map)),
+          ),
+        );
+      }
+    } catch (_) {
+      // A picture that will not load is not worth losing the hero over.
     }
     d.customAvatarPath = json['customAvatarPath'] as String?;
     d.selectedCharacterAssetPath =
