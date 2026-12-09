@@ -189,7 +189,10 @@ class TestStandardPrompt:
         assert "WHO LIVES HERE" not in prompt
         assert "Palette Guardian" not in prompt
 
-    def test_no_line_leaves_prompt_byte_identical(self, engine):
+    def test_no_line_leaves_prompt_byte_identical(self, engine, monkeypatch):
+        # The prompt draws its "impossible elements" at random; pin the draw
+        # so the only possible difference is the residents line.
+        monkeypatch.setattr("random.sample", lambda pool, k: list(pool)[:k])
         baseline = engine.generate_enhanced_prompt(
             character="HERO_1",
             theme="Rainbow World",

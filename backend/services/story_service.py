@@ -92,7 +92,7 @@ AGE_CONSTRAINTS = {
             "POV: Third-person limited (close to the hero); short internal thought snippets are welcome. "
             "Sentences: 12-20 words on average; compound and complex sentences encouraged. "
             "Vocabulary: Grade 3-4 level; use precise nouns and vivid verbs; stretch words earn a context clue. "
-            "Emotion: Show competing feelings (excited AND nervous at once); the hero can be wrong and correct themselves — show, do not announce. "
+            "Emotion: Feelings can be mixed, and they show in what the hero does; the hero can be wrong and correct themselves — show, do not announce. "
             "Structure: Two-step challenge where solving the first problem opens a harder second one; subplot connects to the theme. "
             "AVOID: Explicit romantic tension, heavy existential themes, unreliable narrator, condescending phrasing."
         ),
@@ -980,6 +980,123 @@ def _pick_sensory_palette(age: int, seed: str | None = None) -> str:
     return random.choice(options)
 
 
+_IMPOSSIBLE_ELEMENT_POOLS: dict[str, tuple[str, ...]] = {
+    "3-4": (
+        "riding a friendly cloud",
+        "talking to a flower",
+        "jumping over a moonbeam",
+        "a puddle that is a door",
+        "a hat that hatches",
+        "a teapot that pours music",
+        "footprints that giggle",
+        "a kite that carries the wind home",
+        "a blanket that turns into a boat",
+        "a spoon that stirs up snow",
+        "a ladder made of birdsong",
+        "boots that remember where they have been",
+        "a pond that keeps yesterday's sky",
+        "a button that opens a hill",
+        "a bed that sails at night",
+        "a pocket with a meadow inside",
+        "a snail that carries a tiny town",
+        "paint that dries into real leaves",
+        "a bell that wakes the colours up",
+        "stars you can pick like berries",
+        "a rug that knows the way",
+        "a sneeze that makes it spring",
+        "a window that looks out on last summer",
+        "a drum that makes the hills dance",
+        "a jar of morning",
+    ),
+    "5-7": (
+        "flying on dandelion seeds",
+        "tasting rainbow colors",
+        "walking through a mirror",
+        "a staircase that grows overnight",
+        "shadows that swap owners",
+        "a map that redraws itself",
+        "a library where the books are asleep",
+        "rain that falls in one garden only",
+        "a door in the trunk of a tree",
+        "a bridge that is only there at low tide",
+        "a lost-property office for lost sounds",
+        "seeds that grow into furniture",
+        "a river that runs through the middle of a house",
+        "a snowman who keeps the town's secrets",
+        "a bus stop where the seasons change",
+        "a paintbrush that paints holes",
+        "birds that deliver the weather",
+        "a cupboard with a beach at the back",
+        "a hill that turns over in its sleep",
+        "socks that walk home on their own",
+        "a shop that is open for one hour a year",
+        "a pencil that draws what happens next",
+        "a boat that sails across rooftops",
+        "a field where lost balloons land",
+        "a well that is full of wind",
+    ),
+    "8-10": (
+        "surfing on lightning bolts",
+        "shifting gravity",
+        "talking to the stars",
+        "a town that only exists on Tuesdays",
+        "weather kept in jars",
+        "a train that runs along the bottom of a lake",
+        "a clock that runs on borrowed minutes",
+        "echoes that answer back with something new",
+        "a market that sells lost things",
+        "a lift that stops between floors at a floor nobody built",
+        "a post office for letters to the future",
+        "an island that moves a little every night",
+        "a forest that rearranges itself when nobody is looking",
+        "a museum where the exhibits swap places",
+        "a tide that brings in things from other years",
+        "a bakery where each loaf holds a different day",
+        "a lamp that shines darkness",
+        "a road that is longer on the way back",
+        "a school on the back of something very large and slow",
+        "a telescope that looks inward",
+        "a winter that got left in one valley",
+        "a key that fits every tenth door",
+        "a choir of statues",
+        "a mountain with a room inside for every wish given up",
+        "a ferry that crosses a sea of fog to the same shore",
+    ),
+    "11-13": (
+        "shaping a dreamscape",
+        "commanding the tides",
+        "freezing time",
+        "a city folded inside a suitcase",
+        "letters that arrive before they are written",
+        "a river that flows uphill once a year",
+        "memories traded like coins",
+        "a lighthouse that signals to another century",
+        "a language only spoken in the dark",
+        "a border that moves with the weather",
+        "a town where every promise can be seen",
+        "an archive of things nobody said",
+        "a second moon that only some people see",
+        "a house with one room more inside than outside",
+        "a map of places that have not happened yet",
+        "a debt owed to the sea",
+        "a season that comes once in a lifetime",
+        "a street where everyone's past walks beside them",
+        "a radio that picks up tomorrow, badly",
+        "a mirror that runs a day behind",
+        "a railway timetable for trains that never ran",
+        "a forest that keeps the names of everyone who entered",
+        "a storm that can be bargained with",
+        "a shop that buys back regrets",
+        "a bridge built from both ends by people who never met",
+    ),
+}
+
+
+def _pick_featured_interest(interest_list: list[str]) -> str:
+    """The one interest this story leans on. Stories for the same child draw again."""
+    return random.choice(interest_list)
+
+
 def _build_real_life_echo(age: int, situation: dict, character: str) -> str:
     """Ambient SEL skill moment for the default story (no parent context).
 
@@ -990,29 +1107,17 @@ def _build_real_life_echo(age: int, situation: dict, character: str) -> str:
     if age < 6 or age > 8:
         return ""
     return f"""
-**REAL-LIFE ECHO** (invisible skill practice — weave in, never announce):
-This story quietly gives {character} one moment of real-kid practice: {situation['skill_label']}.
-1. THE ECHO: Somewhere inside the adventure, one beat of the main problem takes the SHAPE
-   of this real situation: {situation['situation']}. Keep the magic — the situation wears a costume
-   (a dragon who won't take turns with the sky; a bridge that only holds two friends
-   walking together). The child should feel "that's like me" without the story ever
-   leaving its world.
-2. FEELING FIRST, BODY FIRST: When the moment lands, {character} feels it in the body
-   before acting — {situation['body_cue']}. The feeling word itself shows up inside
-   {character}'s own spoken or thought words, kid-simple and invented fresh for THIS
-   story — but NEVER narrate the act of labeling: "she named it", "she named the
-   feeling", "she told herself the feeling by name" are all FAILS. The reader hears
-   the feeling word from the character; the narrator never mentions naming.
-3. THE SMALL ACTION IS THE KEY: What turns the moment is a small, copyable action a real
-   6-8 year old could do tomorrow: {situation['copyable_action']}. {character} (or the companion) DOES
-   it on the page — and the plot visibly improves BECAUSE of it. Not magic, not luck, not
-   a grown-up fixing it. If the story uses multiple attempts, an earlier attempt may fail
-   precisely because the feeling went unhandled (rushing while frustrated, grabbing
-   instead of asking, giving up too soon) — and this action is why the final attempt works.
-4. NO LESSON WORDS: No character explains why it worked. Nobody says "it's important
-   to..." or "see, when you...". The proof is what happens next in the story — the door
-   opens, the friend stays, the game turns fun again. If a sentence sounds like advice,
-   cut it and show the result instead.
+**REAL-LIFE ECHO** (quiet skill practice — never announced):
+Somewhere in this story {character} gets one brief chance to practise {situation['skill_label']}.
+In real life it looks like this: {situation['situation']}. Here it happens inside the
+story's own world, and the story never leaves that world.
+- {character} (or the companion) does one small thing a real 6-8 year old could do
+  tomorrow: {situation['copyable_action']}. Something nearby goes a little better because of it.
+- It is one moment, not the plot. The adventure's main problem is solved some other way.
+- The feeling can show in the body or stay unspoken. If {character} does say it, it is
+  in the plain words of a real child that age: no made-up feeling words, and no rhyming
+  or hyphenated nicknames for the feeling. The narrator never mentions naming a feeling.
+- Nobody explains why it worked or says what was learned.
 """
 
 
@@ -1083,8 +1188,8 @@ def _build_emotional_spine(age: int, theme: str, character: str) -> str:
     if age <= 12:
         return f"""
 **EMOTIONAL SPINE** (what makes the story land — follow closely):
-1. FEELING AS SPINE: Tell the "{theme}" story the reader asked for, and give it one feeling at its heart that runs through every scene, not a label. Plant the feeling early, let it be genuinely hard in the middle — {character} can get it wrong first — and resolve it only through {character}'s own choices.
-2. THE MIDDLE MUST COST SOMETHING: Before the turn, let the difficulty be real on the page — a try that goes wrong, something given up, a feeling that won't be shooed away. Do not rush past it.
+1. FEELING UNDER THE STORY: Tell the "{theme}" story the reader asked for. A feeling runs underneath it and shows in what {character} does; it does not need a scene of its own, and it can stay mixed or unspoken. What changes things is {character}'s own choices.
+2. THE MIDDLE MUST COST SOMETHING: Before things turn, the difficulty is real on the page. It can come from the world or from other people as easily as from {character}; it does not have to be {character}'s own mistake. Do not rush past it.
 3. AN ENDING THAT BELONGS HERE: End when the outcome has landed, on a concrete action, line of dialogue, joke or picture that could only close THIS story. It does not have to be symbolic or about a feeling.
 """
     if age <= 14:
@@ -1773,6 +1878,13 @@ class AdvancedStoryEngine:
         age_impossible = impossible_elements.get(
             band, "Something magical and physics-defying."
         )
+        # The three fixed examples above came back in story after story (every
+        # 8-10 adventure had gravity turning over). Children's bands draw three
+        # from a wider pool each time instead.
+        _pool = _IMPOSSIBLE_ELEMENT_POOLS.get(band)
+        if _pool:
+            _a, _b, _c = random.sample(_pool, 3)
+            age_impossible = f"{_a}, {_b}, or {_c}."
         # Mature bands (13+) should not be FORCED into fantasy when the theme is
         # realistic (e.g. "a friend's risky secret" kept turning into glowing-pool
         # allegory). Make imaginative elements OPTIONAL there so a grounded story
@@ -1807,10 +1919,31 @@ class AdvancedStoryEngine:
             tool_section = f"- **{tool_label}**: None"
 
         # Story must feel magical and immersive — emotional growth comes through adventure, not instruction
-        coping_instruction = "a moment of genuine wonder and a scene where the hero discovers unexpected strength through action"
+        # Was "discovers unexpected strength through action": read literally, it
+        # gave every story a feat of muscle at the climax ("somehow her one arm
+        # was strong enough").
+        coping_instruction = (
+            "a moment of genuine wonder, and a moment where the hero manages "
+            "something they were not sure they could. That need not be a feat of "
+            "strength; whatever it is, a careful reader can see exactly how it "
+            "worked, and nothing is waved through with 'somehow'"
+        )
         safety_reinforcement = ""
         if age <= 7:
             safety_reinforcement = "\n- SAFETY: This is for a young child. Ensure NO scary imagery, NO monsters, NO abandonment."
+        if age <= 12:
+            # Stories kept sending a child alone into deep, cold water, further
+            # than she had ever swum, once after her friend said no.
+            safety_reinforcement += (
+                "\n- SAFE TO COPY: A child may act out what the hero does. The hero "
+                "does not go alone into deep, cold or fast water, up somewhere "
+                "high, or near fire, and does not push further than they have "
+                "safely managed before. If the story needs one of these, someone "
+                "who could help is close by and watching (they do not solve the "
+                "problem), or it is so plainly magical that nobody could try it "
+                "at home. When a friend says it is not safe, the hero finds "
+                "another way."
+            )
 
         # Per-page word target scales with age — prevents adult band from generating
         # too many short pages and overrunning the total word cap.
@@ -1996,14 +2129,14 @@ BUDGET NOTE: Pages are only 10-25 words — no single page can hold every rule b
             # — depth and momentum instead of toddler sound-words.
             young_delight_rules = f"""
 **SUPPORTING-CAST DEPTH RULES** (mandatory for this age):
-1. COMPANION DEPTH: Each named companion wants ONE concrete thing of their own — distinct from {character}'s goal — and has ONE habit or blind spot that gets in the way. Reveal what they're after through what they DO and choose, never by stating it ("X wanted ..." is banned); let the blind spot cost something at least once. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
+1. COMPANION DEPTH: Each named companion has a manner that is theirs alone and takes a real part in what happens. Something they care about for themselves is welcome but optional, and so is their getting anything at the end. Whatever they care about shows in what they DO and choose, never by stating it ("X wanted ..." is banned), and it does not have to be what causes the trouble. "Want", "flaw", and "arc" are writer's words: they must never appear in the story as descriptions of a character ("her flaw was...", "his want showed...") — if such a sentence appears, delete it and let behavior carry it.
 2. NO CAPTIONS: If a companion ends up acting differently than they did at the start, show it in what they choose and then STOP: never follow the changed behavior with a sentence that explains it ("That was the change.", "She had shifted." are FAILS). A companion does not have to change.
-3. COMPANION DRIVES A BEAT: The resolution must depend on at least one companion doing something only they would do — their power, their knowledge, or their nerve. {character} cannot solve the climax alone.
+3. COMPANION DRIVES A BEAT: At some point a companion does something that matters and that only they would do. It does not have to be the thing that solves the climax.
 4. DISTINCT VOICE: Give each companion a verbal rhythm of their own, so two lines of their dialogue with the names removed are still tellable apart.
 
 **MOMENTUM RULES** (mandatory for this age):
-5. MOUNTING PRESSURE: The central problem must get harder before it is solved. Make what raised the stakes concrete on the page — less time, a higher cost, or a complication the previous fix caused. Never count or announce these turns for the reader ("the tension rose", "the second escalation") — the reader should feel the squeeze, never be told about it.
-6. TRY / FAIL: {character}'s first serious try at the central problem must go wrong or backfire, and the setback must visibly make things worse or cost something before the next try. Show it on the page — never cut straight from plan to success. What finally works must use something established earlier in the story, never a power, object, or ally introduced at the climax. Never label or count the tries in the story text ("first attempt", "second try", "their first plan", "Plan A") and never hand down a verdict sentence ("the plan failed", "They had failed.", "It hadn't worked.") — the reader watches the setback happen; they are never told the story's structure.
+5. MOUNTING PRESSURE: The story holds interest because things keep developing, not because of a countdown. If there is any urgency, it comes from what the story has already set up, and it still holds when the reader asks "why not just...?". Never count or announce these turns for the reader ("the tension rose", "the second escalation") — the reader should feel the squeeze, never be told about it.
+6. TRY / FAIL: Not everything works the first time, but the trouble does not have to start with {character}'s mistake, and an early try may partly work. Show the hard part on the page — never cut straight from plan to success. What finally works must use something established earlier in the story, never a power, object, or ally introduced at the climax. Never label or count the tries in the story text ("first attempt", "second try", "their first plan", "Plan A") and never hand down a verdict sentence ("the plan failed", "They had failed.", "It hadn't worked.") — the reader watches the setback happen; they are never told the story's structure.
 7. FORWARD PULL: End most non-final pages on an open question, a discovery, or an action mid-motion, so the reader wants to turn the page. Keep it curiosity, not fear — no peril cliffhangers and no threats aimed at the hero.
 8. SILENT SKELETON CHECK (do this LAST, before returning the JSON): re-read the whole draft and rewrite (a) any sentence containing "attempt", "escalation", "turning point", "the cost", "downside", "flaw", "arc", "the trade", a numbered plan or try ("first plan", "second try"), or "want"/"shift" used as a noun about a person; and (b) any sentence that captions a change, choice, or trade the story already showed ("That was the change:", "That was the trade:", "Her actions had been the hinge.") — delete the caption and let the shown moment stand. Those are this instruction sheet's words — a sentence carrying one is narrating the skeleton instead of telling the story.
 """
@@ -2111,11 +2244,24 @@ BUDGET NOTE: Pages are only 10-25 words — no single page can hold every rule b
                 f"these is what {character} is DOING in the story, and it helps fix the "
                 "problem. The others can appear as things on the page."
             )
-        else:
+        elif len(interest_list) == 1:
             interests_rule = (
-                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. Each one must "
+                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. It must "
                 f"matter at least once — something {character} does, uses or knows that "
                 "changes what happens next. A passing mention does not count."
+            )
+        else:
+            # A child's interests are the same in every story. Asking for all
+            # of them every time gave six stories with the same three plot
+            # moves, so each story leans on one and leaves the rest alone.
+            featured = _pick_featured_interest(interest_list)
+            interests_rule = (
+                f"\n3. INTERESTS IN ACTION: {character} loves {interests}. This story "
+                f"leans on one of them: {featured}. It must matter — something "
+                f"{character} does, uses or knows that changes what happens next. A "
+                "passing mention does not count. The others are saved for other "
+                "stories: each may appear once as a small true detail or not at all, "
+                "and none of them moves the plot."
             )
         story_contract = f"""
 **STORY CONTRACT** (these outrank every craft rule below; a story that breaks one is thrown away):
@@ -2148,7 +2294,7 @@ You are creating a {story_length} story for {character}{gender_text} (age {age})
 {('- **WORLD BIBLE** (CRITICAL — follow this for setting consistency): ' + world_bible) if world_bible else ''}{scene_residents_suffix}
 - **HERO**: {character} (Strengths: {strengths or 'Brave and kind'}{(', Passions: ' + interests) if interests else ''}).
 {('- **SPECIAL ABILITY**: ' + special_ability + ' (MUST be used at the climax as the decisive turning point).') if special_ability else '- **SPECIAL ABILITY**: None — hero relies on wit, kindness, and courage.'}
-- **CHARACTER VOICE**: {character} approaches problems using their strengths ({strengths or 'bravery and kindness'}). Let this shape how they think, speak, and act throughout — not just at the climax. A problem-solver notices clues; a healer checks on others first; an adventurer rushes in then reflects.
+- **CHARACTER VOICE**: {character} approaches problems using their strengths ({strengths or 'bravery and kindness'}). Let this shape how they think, speak, and act throughout — not just at the climax.
 {tool_section}
 {impossible_line}
 - **COMPANIONS**:
