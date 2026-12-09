@@ -396,7 +396,7 @@ class SavedStoriesScreen extends ConsumerWidget {
     AgeBandThemeData band,
   ) {
     final primaryColor = band.primary;
-    return Container(
+    final bar = Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.08),
@@ -541,6 +541,15 @@ class SavedStoriesScreen extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+    // A chip paints the theme's canvas colour underneath its own. The app
+    // theme leaves that white, which hid the white labels of every chip
+    // that was not selected.
+    return Builder(
+      builder: (context) => Theme(
+        data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+        child: bar,
       ),
     );
   }
