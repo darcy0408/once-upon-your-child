@@ -75,6 +75,7 @@ import 'services/per_page_illustration_prefetcher.dart';
 import 'widgets/per_page_illustration.dart';
 import 'widgets/ai_generated_badge.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'services/narration_bytes_source.dart';
 
 class StoryResultScreen extends ConsumerStatefulWidget {
   final String title;
@@ -872,7 +873,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       final mp3 = ttsResult?.audioBytes;
       if (mp3 != null && mp3.isNotEmpty) {
         await _audioPlayer?.stop();
-        await _audioPlayer?.play(BytesSource(mp3));
+        await _audioPlayer?.play(narrationBytesSource(mp3));
         return;
       }
     } on TtsConsentGateException {

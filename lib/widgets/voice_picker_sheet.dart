@@ -8,6 +8,7 @@ import '../providers/age_band_provider.dart';
 import '../providers/voice_preference_provider.dart';
 import '../services/tts_api_service.dart';
 import '../theme/app_theme.dart';
+import '../services/narration_bytes_source.dart';
 
 /// Bottom sheet that lets the user pick an ElevenLabs narrator voice.
 /// Shows a curated list with name, accent chip, description, a "Preview"
@@ -79,7 +80,7 @@ class _VoicePickerSheetState extends ConsumerState<VoicePickerSheet> {
     setState(() => _isLoadingPreview = false);
 
     if (mp3 != null && mp3.isNotEmpty) {
-      await _previewPlayer.play(BytesSource(mp3));
+      await _previewPlayer.play(narrationBytesSource(mp3));
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
