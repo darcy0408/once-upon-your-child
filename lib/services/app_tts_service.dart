@@ -225,7 +225,12 @@ class AppTtsService {
 
   /// Call this from any user-gesture handler (tap, button press, etc.) before
   /// the first speak() call. Safe to call multiple times.
-  void markInteracted() => _webInteracted = true;
+  void markInteracted() {
+    _webInteracted = true;
+    // iPhone Safari: the audio element has to be started inside a tap once,
+    // or it refuses every narration that arrives after the tap is over.
+    unlockWebAudio();
+  }
 
   /// Resolves once the anonymous auth token has been obtained (or failed).
   /// speak() awaits this before hitting /tts/synthesize so it never sends
@@ -256,6 +261,9 @@ class AppTtsService {
         .catchError((Object e) {
       debugPrint('TTS init: declared-age back-fill skipped: $e');
     });
+
+    // Before any await, so the very first tap on the page is caught.
+    installWebAudioUnlock();
 
     await _fallback.setLanguage('en-US');
     await _fallback.setSpeechRate(0.42);
