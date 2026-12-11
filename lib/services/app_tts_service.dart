@@ -18,6 +18,7 @@ import 'parental_consent_service.dart';
 import 'tts_api_service.dart';
 import 'web_audio_player_stub.dart'
     if (dart.library.html) 'web_audio_player.dart';
+import 'narration_bytes_source.dart';
 
 /// Common wizard/onboarding phrases pre-warmed at startup.
 const List<String> kWarmUpPhrases = [
@@ -439,7 +440,7 @@ class AppTtsService {
           await _player.stop();
           await _fallback.stop();
           if (myGen != _speakGen) return;
-          await _player.play(BytesSource(mp3));
+          await _player.play(narrationBytesSource(mp3));
           if (awaitCompletion) {
             await _player.onPlayerComplete.first
                 .timeout(const Duration(seconds: 120));

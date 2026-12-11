@@ -18,6 +18,7 @@ import 'package:story_weaver_app/theme/age_band_theme.dart';
 import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:story_weaver_app/utils/motion_utils.dart';
 import 'package:story_weaver_app/widgets/voice_picker_sheet.dart';
+import 'services/narration_bytes_source.dart';
 
 class StoryReaderScreen extends ConsumerStatefulWidget {
   final String title;
@@ -661,7 +662,7 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
       if (index == 0) _currentWordIndex = -1;
       _startPlayPulse();
     });
-    await _audioPlayer.play(BytesSource(audio.audioBytes));
+    await _audioPlayer.play(narrationBytesSource(audio.audioBytes));
     await _audioPlayer.setPlaybackRate(_playbackRate);
     unawaited(_prefetchRemainingChunks(session));
   }
