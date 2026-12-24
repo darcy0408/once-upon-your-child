@@ -403,7 +403,12 @@ class _HeroPetCardState extends State<HeroPetCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Wrap(
+            // A chip paints the theme's canvas colour underneath its own. The
+            // app theme leaves that white, which hid the light label of every
+            // companion chip that was not selected.
+            Theme(
+              data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+              child: Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
@@ -416,6 +421,7 @@ class _HeroPetCardState extends State<HeroPetCard> {
                             : widget.wizardData.pets[i]['name']!),
                     selected: i == _selectedPetIndex,
                     selectedColor: const Color(0xFFFFD700).withAlpha(40),
+                    checkmarkColor: const Color(0xFFFFD700),
                     labelStyle: TextStyle(
                       color: i == _selectedPetIndex
                           ? const Color(0xFFFFD700)
@@ -425,6 +431,7 @@ class _HeroPetCardState extends State<HeroPetCard> {
                     onSelected: (_) => _selectPet(i),
                   ),
               ],
+              ),
             ),
             const SizedBox(height: 10),
             Row(
