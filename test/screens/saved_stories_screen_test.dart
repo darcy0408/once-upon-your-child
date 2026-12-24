@@ -5,6 +5,7 @@ import 'package:story_weaver_app/models/local/story_local.dart';
 import 'package:story_weaver_app/providers/story_provider.dart';
 import 'package:story_weaver_app/saved_stories_screen.dart';
 import 'package:story_weaver_app/theme/age_band_theme.dart';
+import 'package:story_weaver_app/theme/app_theme.dart';
 
 void main() {
   group('SavedStoriesScreen Tests', () {
@@ -23,6 +24,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No stories saved yet!'), findsOneWidget);
+    });
+
+    testWidgets('filter chips are not painted white under white labels',
+        (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            storyListProvider.overrideWith(() => MockStoryList([
+                  StoryLocal()
+                    ..storyId = 's1'
+                    ..title = 'The Brave Ant'
+                    ..theme = 'Adventure'
+                    ..storyText = 'Once upon a time...'
+                    ..createdAt = DateTime(2026, 11, 2),
+                ])),
+          ],
+          child: MaterialApp(
+            // The app's own theme: its canvas colour is white.
+            theme: AppTheme.light(ageBand: explorerTheme),
+            home: const SavedStoriesScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final chips = find.byType(FilterChip);
+      expect(chips, findsWidgets);
+      for (final chip in chips.evaluate()) {
+        expect(Theme.of(chip).canvasColor, Colors.transparent);
+      }
     });
 
     testWidgets('shows story list when stories exist', (tester) async {

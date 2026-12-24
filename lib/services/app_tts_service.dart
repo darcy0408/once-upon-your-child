@@ -18,6 +18,7 @@ import 'parental_consent_service.dart';
 import 'tts_api_service.dart';
 import 'web_audio_player_stub.dart'
     if (dart.library.html) 'web_audio_player.dart';
+import 'narration_bytes_source.dart';
 
 /// Common wizard/onboarding phrases pre-warmed at startup.
 const List<String> kWarmUpPhrases = [
@@ -225,7 +226,12 @@ class AppTtsService {
 
   /// Call this from any user-gesture handler (tap, button press, etc.) before
   /// the first speak() call. Safe to call multiple times.
-  void markInteracted() => _webInteracted = true;
+  void markInteracted() {
+    _webInteracted = true;
+    // iPhone Safari: the audio element has to be started inside a tap once,
+    // or it refuses every narration that arrives after the tap is over.
+    unlockWebAudio();
+  }
 
   /// Resolves once the anonymous auth token has been obtained (or failed).
   /// speak() awaits this before hitting /tts/synthesize so it never sends
@@ -256,6 +262,9 @@ class AppTtsService {
         .catchError((Object e) {
       debugPrint('TTS init: declared-age back-fill skipped: $e');
     });
+
+    // Before any await, so the very first tap on the page is caught.
+    installWebAudioUnlock();
 
     await _fallback.setLanguage('en-US');
     await _fallback.setSpeechRate(0.42);
@@ -431,7 +440,7 @@ class AppTtsService {
           await _player.stop();
           await _fallback.stop();
           if (myGen != _speakGen) return;
-          await _player.play(BytesSource(mp3));
+          await _player.play(narrationBytesSource(mp3));
           if (awaitCompletion) {
             await _player.onPlayerComplete.first
                 .timeout(const Duration(seconds: 120));

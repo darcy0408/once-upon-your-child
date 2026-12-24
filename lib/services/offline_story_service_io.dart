@@ -128,11 +128,13 @@ class OfflineStoryService {
     required int currentSegmentNumber,
     required bool isCompleted,
     required DateTime createdAt,
+    String storyText = '',
     List<InventoryItemData>? inventory,
     StoryStateData? state,
     List<Character>? characters,
   }) async {
     final story = StoryLocal.fromInteractiveStory(
+      storyText: storyText,
       storyId: storyId,
       title: title,
       theme: theme,
@@ -165,6 +167,9 @@ class OfflineStoryService {
           .findFirst();
       if (existing != null) {
         story.id = existing.id;
+        // A progress save must not undo a favorite or blank the text.
+        story.isFavorite = existing.isFavorite;
+        if (story.storyText.isEmpty) story.storyText = existing.storyText;
       }
       await _isar.storyLocals.put(story);
     });

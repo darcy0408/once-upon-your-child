@@ -34,6 +34,9 @@ void main() {
       ..heroSuperpower = 'Kindness Magic'
       ..heroPower = 'flying'
       ..heroSecret = 'a secret'
+      ..coHeroProfiles = {
+        'm': {'name': 'Mia', 'age': 6}
+      }
       ..customAvatarPath = '/tmp/ada.png';
 
     expect(data.loadHero(ben), isTrue);
@@ -43,6 +46,7 @@ void main() {
     expect(data.characterAge, 9);
     expect(data.pets, isEmpty);
     expect(data.additionalCharacters, isEmpty);
+    expect(data.coHeroProfiles, isEmpty);
     expect(data.personalitySliders, WizardData().personalitySliders);
     expect(data.fears, isEmpty);
     expect(data.strengths, isEmpty);

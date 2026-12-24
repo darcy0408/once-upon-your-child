@@ -36,6 +36,11 @@ class StoryGenerationResult {
   /// "Why this story? 💛" disclosure.
   final String? practiced;
 
+  /// The server's id for this story. "What happens next" sends it back so the
+  /// server can find the story to carry on from. Null for a story the server
+  /// did not keep.
+  final String? backendStoryId;
+
   const StoryGenerationResult({
     required this.storyText,
     this.title,
@@ -47,6 +52,7 @@ class StoryGenerationResult {
     this.adventureSteps = const [],
     this.superheroMeta,
     this.practiced,
+    this.backendStoryId,
   });
 
   factory StoryGenerationResult.fromBackend(Map<String, dynamic> json) {
@@ -91,6 +97,13 @@ class StoryGenerationResult {
       adventureSteps: rawSteps,
       superheroMeta: superheroMeta,
       practiced: practiced,
+      backendStoryId: _nonEmptyString(storyData['id'] ?? json['story_id']),
     );
+  }
+
+  static String? _nonEmptyString(dynamic value) {
+    if (value is! String) return null;
+    final trimmed = value.trim();
+    return trimmed.isEmpty ? null : trimmed;
   }
 }

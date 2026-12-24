@@ -250,6 +250,7 @@ class StoryLocal {
     required int currentSegmentNumber,
     required bool isCompleted,
     required DateTime createdAt,
+    String storyText = '',
     List<InventoryItemData>? inventory,
     StoryStateData? state,
     List<Character>? characters,
@@ -257,7 +258,7 @@ class StoryLocal {
     return StoryLocal()
       ..storyId = storyId
       ..title = title
-      ..storyText = '' // Will be filled when completed
+      ..storyText = storyText // everything read so far
       ..theme = theme
       ..tone = tone
       ..length = length

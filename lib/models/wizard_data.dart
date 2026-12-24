@@ -39,6 +39,11 @@ class WizardData {
   Map<String, String> petPhotos = {}; // Real pet photos: name → base64 jpeg
   List<String> additionalCharacters = [];
 
+  /// Saved heroes (siblings, friends) who join this story as co-heroes,
+  /// keyed by name: age, gender, interests, strengths. Lets the story treat
+  /// them as real children with their own part, not a bare name.
+  Map<String, Map<String, dynamic>> coHeroProfiles = {};
+
   /// Adult relatives in the story — Premium "whole family" tier.
   /// Each entry: {'name': 'Sarah', 'relation': 'mom'|'dad'|'grandma'|...}.
   /// Treated as supportive adult presence in the prompt — not peers, not villains.
@@ -171,6 +176,7 @@ class WizardData {
     petAvatars = {};
     petPhotos = {};
     additionalCharacters = [];
+    coHeroProfiles = {};
     adultRelatives = [];
     // How this child is feeling, and what a grown-up wrote about them.
     selectedEmotionChips = [];
@@ -236,6 +242,12 @@ class WizardData {
     return switched;
   }
 
+  /// "What happens next": the server id and title of the story the next one
+  /// carries on from. Set only by that button, for one story; deliberately
+  /// not in [toJson], so a restored draft never continues a story by surprise.
+  String? sequelOfStoryId;
+  String? sequelOfTitle;
+
   /// Returns a deep copy of this WizardData.
   WizardData clone() {
     final c = WizardData();
@@ -259,6 +271,8 @@ class WizardData {
     c.petAvatars = Map.from(petAvatars);
     c.petPhotos = Map<String, String>.from(petPhotos);
     c.additionalCharacters = List<String>.from(additionalCharacters);
+    c.coHeroProfiles = coHeroProfiles
+        .map((k, v) => MapEntry(k, Map<String, dynamic>.from(v)));
     c.adultRelatives = adultRelatives.map((r) => Map<String, String>.from(r)).toList();
     c.selectedScenario = selectedScenario;
     c.selectedEmotionChips = List<String>.from(selectedEmotionChips);
@@ -300,6 +314,8 @@ class WizardData {
     c.heroPortraitUrl = heroPortraitUrl;
     c.heroNemesisId = heroNemesisId;
     c.characterDesire = characterDesire;
+    c.sequelOfStoryId = sequelOfStoryId;
+    c.sequelOfTitle = sequelOfTitle;
     return c;
   }
 
@@ -349,6 +365,7 @@ class WizardData {
       'petAvatars':
           petAvatars.map((key, value) => MapEntry(key, value.toJson())),
       'additionalCharacters': additionalCharacters,
+      'coHeroProfiles': coHeroProfiles,
       'adultRelatives': adultRelatives,
       'scenario': selectedScenario,
       'emotions': selectedEmotionChips,
@@ -418,6 +435,25 @@ class WizardData {
       d.selectedSkinTone = (a['skin'] as String?) ?? '';
       d.selectedOutfit = (a['outfit'] as String?) ?? '';
     }
+    // The hero's and pets' pictures. [toJson] has always written these; they
+    // were never read back, so a restored hero came back as a blank circle.
+    try {
+      if (json['generated_avatar'] is Map) {
+        d.generatedAvatar = GeneratedAvatar.fromJson(
+          Map<String, dynamic>.from(json['generated_avatar'] as Map),
+        );
+      }
+      if (json['petAvatars'] is Map) {
+        d.petAvatars = (json['petAvatars'] as Map).map(
+          (k, v) => MapEntry(
+            k as String,
+            GeneratedAvatar.fromJson(Map<String, dynamic>.from(v as Map)),
+          ),
+        );
+      }
+    } catch (_) {
+      // A picture that will not load is not worth losing the hero over.
+    }
     d.customAvatarPath = json['customAvatarPath'] as String?;
     d.selectedCharacterAssetPath =
         json['selectedCharacterAssetPath'] as String?;
@@ -429,6 +465,9 @@ class WizardData {
         .toList();
     d.additionalCharacters =
         List<String>.from((json['additionalCharacters'] as List?) ?? []);
+    d.coHeroProfiles = ((json['coHeroProfiles'] as Map?) ?? const {}).map(
+      (k, v) => MapEntry(k.toString(), Map<String, dynamic>.from(v as Map)),
+    );
     d.adultRelatives = ((json['adultRelatives'] as List?) ?? [])
         .map((r) => Map<String, String>.from(r as Map))
         .toList();

@@ -35,8 +35,15 @@ from backend.services.scene_residents import (
     normalize_scene_residents,
 )
 from backend.services.story_generation_service import StoryGenerationService
+from backend.services.story_sequel import build_sequel_block
 from backend.services.story_service import (
     AGE_CONSTRAINTS,
+    CO_HERO_NAME_TOKEN_PREFIX,
+    HERO_NAME_TOKEN,
+    MAX_CO_HEROES,
+    MAX_PERSON_TOKENS,
+    NAME_TOKEN_NOTE,
+    PERSON_NAME_TOKEN_PREFIX,
     AdvancedStoryEngine,
     _build_bedtime_prompt,
     _build_learning_to_read_prompt,
@@ -47,7 +54,9 @@ from backend.services.story_service import (
     build_bedtime_overlay,
     ltr_uses_limericks,
     pseudonymize_hero_name,
-    restore_hero_name,
+    restore_names,
+    scrub_names,
+    split_person_name,
 )
 from backend.services.superhero_validation import (
     backfill_saga_state,
@@ -484,7 +493,7 @@ def _try_claude(
     try:
         logger.info("Attempting story generation with Claude (direct)...")
         claude_generator = ClaudeDirectStoryGenerator(user_tier=user_tier)
-        story_text = claude_generator.generate_story(prompt)
+        story_text = claude_generator.generate_story(prompt, edit=True)
         if story_text and not story_text.startswith("Sorry"):
             logger.info("Successfully generated story with Claude (direct).")
             provider_sequence.append("claude(success)")
@@ -1964,14 +1973,45 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 """Replace stray real-name occurrences (from character_details,
                 feelings_prompt, the prior-adventures recall block, etc.) with
                 the token so the assembled prompt never carries the real name."""
-                if not text or not real_hero_name or not str(real_hero_name).strip():
+                if not text:
                     return text
-                return re.sub(
-                    r"\b" + re.escape(str(real_hero_name).strip()) + r"\b",
-                    character_name,
-                    text,
-                    flags=re.IGNORECASE,
-                )
+                # Co-heroes (other real children in the story) and typed-in
+                # people get the same treatment as the hero, in one pass.
+                _lookup = {**person_tokens, **co_hero_tokens}
+                _hero = str(real_hero_name or "").strip()
+                if _hero:
+                    _lookup[_hero] = character_name
+                return scrub_names(text, _lookup)
+
+            # real first name -> HERO_2, HERO_3... Filled below once the
+            # companion list is resolved; read by _scrub_real_name above and
+            # _restore_names below.
+            co_hero_tokens: dict[str, str] = {}
+            # typed-in friend / cousin / grown-up name -> PERSON_1, PERSON_2...
+            person_tokens: dict[str, str] = {}
+
+            def _restore_names(text):
+                """Put the hero's and every co-hero's real name back, locally.
+
+                One pass over whole tokens, so HERO_1 never matches inside
+                HERO_10 and a restored name is never read again as a token.
+                """
+                _names = {v.lower(): k for k, v in co_hero_tokens.items()}
+                _names.update({v.lower(): k for k, v in person_tokens.items()})
+                _hero = str(real_hero_name or "").strip()
+                if _hero:
+                    _names[HERO_NAME_TOKEN.lower()] = _hero
+                return restore_names(text, _names)
+
+            def _restore_names_deep(obj):
+                """_restore_names over nested model output (lists, dicts)."""
+                if isinstance(obj, str):
+                    return _restore_names(obj)
+                if isinstance(obj, list):
+                    return [_restore_names_deep(v) for v in obj]
+                if isinstance(obj, dict):
+                    return {k: _restore_names_deep(v) for k, v in obj.items()}
+                return obj
 
             try:
                 self.update_state(
@@ -2014,6 +2054,75 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                             )
                             companion_character_details.append({"name": str(char_data)})
 
+            # M-7 for co-heroes: a sibling or friend who shares the story is a
+            # real child too, and now travels with an age, a gender and
+            # interests. Swap each name for a token before any provider call.
+            # No co-hero entry is ever passed on under its real name: it is
+            # either tokenised or dropped. Dropped: one with no name, the hero
+            # listed again, a repeat of the same name, and any past the cap
+            # (those still get a token so free text mentioning them is hidden).
+            _tokenized_details = []
+            _hero_key = str(real_hero_name or "").strip().lower()
+            _co_keys: set[str] = set()
+            for _cd in companion_character_details:
+                if not (isinstance(_cd, dict) and _cd.get("is_co_hero")):
+                    _tokenized_details.append(_cd)
+                    continue
+                _co_name = str(_cd.get("name") or "").strip()
+                _co_key = _co_name.lower()
+                if (
+                    not _co_name
+                    or _co_key == _hero_key
+                    or _co_key in _co_keys
+                    or len(_co_keys) >= MAX_CO_HEROES * 4
+                ):
+                    continue
+                _co_keys.add(_co_key)
+                _token = f"{CO_HERO_NAME_TOKEN_PREFIX}{len(_co_keys) + 1}"
+                co_hero_tokens[_co_name] = _token
+                if len(_co_keys) <= MAX_CO_HEROES:
+                    _tokenized_details.append({**_cd, "name": _token})
+            companion_character_details = _tokenized_details
+
+            # Typed-in people. Every prompt builder below is fed the names as
+            # typed; the boundary scrub after the builders swaps them, so one
+            # registry covers the standard, bedtime, rhyme and reading prompts.
+            # Named creatures the app ships (they carry a description or a
+            # behaviour pattern) are not people and keep their names.
+            _typed_people: list = []
+            for _cd in companion_character_details:
+                if (
+                    isinstance(_cd, dict)
+                    and not _cd.get("is_co_hero")
+                    and not _cd.get("description")
+                    and not _cd.get("behaviorPattern")
+                    and not _cd.get("signaturePower")
+                ):
+                    _typed_people.append(_cd.get("name"))
+            for _source in (
+                kwargs.get("additional_characters"),
+                char_details.get("additionalCharacters"),
+                char_details.get("adultRelatives"),
+                char_details.get("friends"),
+                char_details.get("siblings"),
+            ):
+                if isinstance(_source, (list, tuple)):
+                    for _entry in _source:
+                        _typed_people.append(
+                            _entry.get("name") if isinstance(_entry, dict) else _entry
+                        )
+            _taken = {_hero_key} | {k.lower() for k in co_hero_tokens}
+            for _typed in _typed_people:
+                if len(person_tokens) >= MAX_PERSON_TOKENS:
+                    break
+                _private = split_person_name(_typed)[1][:60].strip()
+                if not _private or _private.lower() in _taken:
+                    continue
+                _taken.add(_private.lower())
+                person_tokens[_private] = (
+                    f"{PERSON_NAME_TOKEN_PREFIX}{len(person_tokens) + 1}"
+                )
+
             engine = AdvancedStoryEngine()
 
             prompt_build_start = time.perf_counter()
@@ -2024,6 +2133,9 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
             # None so the legacy prepend below still applies.
             prior_block: str | None = None
             prior_block_prepend = ""
+            sequel_block = build_sequel_block(
+                kwargs.get("previous_story_id"), user_id, character_id
+            )
 
             # Superhero Mode (ages 3-5) short-circuit. Picks a sensible
             # (villain, problem) pair from the compatibility matrix, then
@@ -2208,7 +2320,11 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 # the highest-attention slot of the prompt, ahead of the
                 # persona. Anonymous + first-time characters get an empty
                 # block and the prompt is unchanged.
-                prior_block = _build_prior_adventures_block(character_id)
+                # "What happens next": the earlier story itself takes the
+                # place of the themes-and-names recall, which asks for variety.
+                prior_block = sequel_block or _build_prior_adventures_block(
+                    character_id
+                )
                 scene_line = ""
                 if scene_residents:
                     visited_scene, met_lower = find_prior_scene_visit(
@@ -2252,7 +2368,10 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 # Specialised branches (superhero/bedtime/rhyme/LTR): their
                 # builders don't take the recall block, so it keeps the legacy
                 # prepend placement there.
-                prior_block = _build_prior_adventures_block(character_id)
+                # Superhero stories continue through their own saga record.
+                prior_block = (
+                    sequel_block if superhero_meta is None else ""
+                ) or _build_prior_adventures_block(character_id)
                 prior_block_prepend = prior_block
             if prior_block_prepend:
                 prompt = prior_block_prepend + prompt
@@ -2268,6 +2387,8 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
 
             # M-7: final boundary scrub before the prompt leaves for any provider.
             prompt = _scrub_real_name(prompt)
+            if person_tokens:
+                prompt += NAME_TOKEN_NOTE
 
             # F-01 (MT-187): resolve the template id + live revision hash so we
             # can persist them on the Story row. Derived from the same mode
@@ -2322,6 +2443,10 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                     name = ec.get("name") if isinstance(ec, dict) else str(ec)
                     if name:
                         mandatory_names.append(name)
+
+            # The model only ever saw tokens, so check for (and, on a retry,
+            # ask for) the tokens. Real names must not reach the retry notes.
+            mandatory_names = [_scrub_real_name(str(n)) for n in mandatory_names]
 
             # MT-364: mandatory_names is real child/companion PII (only the
             # first entry, character_name, is the pseudonym token — every
@@ -3175,16 +3300,13 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
             # locally — the child sees their own name even though every provider
             # only ever saw the HERO_1 token. Stored Story rows also carry the
             # real name (consistent with the interactive path).
-            title = restore_hero_name(title, real_hero_name)
-            story_body = restore_hero_name(story_body, real_hero_name)
-            pages = [restore_hero_name(p, real_hero_name) for p in pages]
-            _characters = [restore_hero_name(c, real_hero_name) for c in _characters]
-            try:
-                post_story = json.loads(
-                    restore_hero_name(json.dumps(post_story), real_hero_name)
-                )
-            except (TypeError, ValueError):
-                pass
+            title = _restore_names(title)
+            story_body = _restore_names(story_body)
+            pages = [_restore_names(p) for p in pages]
+            _characters = _restore_names_deep(_characters)
+            _themes = _restore_names_deep(_themes)
+            _arc = _restore_names_deep(_arc)
+            post_story = _restore_names_deep(post_story)
 
             story_payload = {
                 "id": story_id,
@@ -3234,12 +3356,7 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                 except NameError:
                     _saga_state = None
                 if isinstance(_saga_state, dict) and _saga_state:
-                    try:
-                        _saga_state = json.loads(
-                            restore_hero_name(json.dumps(_saga_state), real_hero_name)
-                        )
-                    except (TypeError, ValueError):
-                        pass
+                    _saga_state = _restore_names_deep(_saga_state)
                     # Egress scrub: saga_state is free model text that reaches the
                     # child AND round-trips into the next Issue as prior_saga —
                     # strip any injected link (mirrors run_antihero_part2 / F-4).
@@ -3287,7 +3404,7 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                     )
                     db.session.commit()
                     # MT-364: `_characters` (characters_featured) has already
-                    # been through restore_hero_name() above, so it carries
+                    # been through _restore_names() above, so it carries
                     # the child's real name (and any companion real names) —
                     # log a count, never the list itself. `_themes`/`_arc` are
                     # story-metadata labels, not PII.

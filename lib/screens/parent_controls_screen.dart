@@ -20,6 +20,7 @@ import '../services/child_profile_service.dart';
 import '../services/local_data_eraser.dart';
 import '../services/parental_consent_service.dart';
 import '../services/privacy_service.dart';
+import '../services/reveal_ladder_service.dart';
 import '../services/screen_time_service.dart';
 import '../theme/age_band_theme.dart';
 import '../theme/app_theme.dart';
@@ -133,6 +134,7 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
 
   // ── State ─────────────────────────────────────────────────────────────────
 
+  bool _showEverything = false;
   bool _allowPhotoAvatar = false; // CMP-8: fail safe until the real value loads
   bool _loading = true;
   bool _deletingData = false;
@@ -238,8 +240,10 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
 
     final caregivers = await _caregiverService.load(activeProfileId);
     final recordedAge = await _consentService.getRecordedAge();
+    final showEverything = await RevealLadderService.showEverything();
 
     setState(() {
+      _showEverything = showEverything;
       _allowPhotoAvatar = allowPhoto;
       _dailyLimitMinutes = limit;
       _bedtimeEnabled = bedtimeEnabled;
@@ -605,6 +609,19 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
                   _buildBigFeelingsSection(),
                   const SizedBox(height: AppSpacing.lg),
                   const _SectionHeader(title: 'Reading'),
+                  _ControlTile(
+                    title: 'Show everything now',
+                    subtitle:
+                        'New kinds of story usually appear one at a time, '
+                        'each time your child finishes a story. Turn this on '
+                        'to show them all straight away.',
+                    value: _showEverything,
+                    onChanged: (v) async {
+                      await RevealLadderService.setShowEverything(v);
+                      if (mounted) setState(() => _showEverything = v);
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   _buildHighlightColorTile(),
                   const SizedBox(height: AppSpacing.lg),
                   const _SectionHeader(title: 'Subscription'),

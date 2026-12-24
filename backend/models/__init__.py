@@ -15,6 +15,7 @@ from .interactive_story import (
 )
 from .parent_hidden_context import ParentHiddenContext
 from .story import Story
+from .story_finish import StoryFinish
 from .stripe_event import StripeSubscriptionCursor, StripeWebhookEvent
 from .tts_audio_cache import TtsAudioCache
 from .user import User
@@ -36,6 +37,7 @@ __all__ = [
     "StoryState",
     "ParentHiddenContext",
     "Story",
+    "StoryFinish",
     "StripeSubscriptionCursor",
     "StripeWebhookEvent",
     "TtsAudioCache",

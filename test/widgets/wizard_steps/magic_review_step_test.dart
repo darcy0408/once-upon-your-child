@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:story_weaver_app/models.dart';
 import 'package:story_weaver_app/screens/wizard_steps/magic_review_step.dart';
 import 'package:story_weaver_app/theme/age_band_theme.dart';
@@ -57,7 +58,16 @@ void main() {
     expect(find.text('Rhyme Time story'), findsOneWidget);
   });
 
+  // The length picker is earned: it appears once two stories are finished.
+  void finishedStories(int count) {
+    SharedPreferences.setMockInitialValues({
+      'finished_stories_family': [for (var i = 0; i < count; i++) 'story-$i'],
+      'finished_stories_seeded_family': true,
+    });
+  }
+
   testWidgets('displays story length label', (tester) async {
+    finishedStories(2);
     setLargeScreen(tester);
     addTearDown(tester.view.resetPhysicalSize);
     final wizardData = WizardData()
@@ -69,6 +79,59 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(find.text('Big adventure'), findsOneWidget);
+  });
+
+  testWidgets('the length picker is not there until it is earned',
+      (tester) async {
+    finishedStories(1);
+    setLargeScreen(tester);
+    addTearDown(tester.view.resetPhysicalSize);
+    final wizardData = WizardData()
+      ..characterName = 'Nova'
+      ..selectedArchetypeId = 'The Storm Rider';
+
+    await tester.pumpWidget(buildSubject(wizardData));
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.byKey(const ValueKey('story_length_chips')), findsNothing);
+  });
+
+  testWidgets('a newly earned length picker is marked new until it is used',
+      (tester) async {
+    finishedStories(2);
+    setLargeScreen(tester);
+    addTearDown(tester.view.resetPhysicalSize);
+    final wizardData = WizardData()
+      ..characterName = 'Nova'
+      ..selectedArchetypeId = 'The Storm Rider';
+
+    await tester.pumpWidget(buildSubject(wizardData));
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.byKey(const ValueKey('story_length_chips')), findsOneWidget);
+    expect(find.byKey(const ValueKey('new_reveal_tag')), findsOneWidget);
+
+    await tester.tap(find.text('Big adventure'));
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(wizardData.storyLength, 'epic');
+    expect(find.byKey(const ValueKey('new_reveal_tag')), findsNothing);
+  });
+
+  testWidgets('with the parent switch on the length picker is there at once',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'reveal_show_everything': true});
+    setLargeScreen(tester);
+    addTearDown(tester.view.resetPhysicalSize);
+    final wizardData = WizardData()
+      ..characterName = 'Nova'
+      ..selectedArchetypeId = 'The Storm Rider';
+
+    await tester.pumpWidget(buildSubject(wizardData));
+    await tester.pump(const Duration(milliseconds: 700));
+
+    expect(find.byKey(const ValueKey('story_length_chips')), findsOneWidget);
+    expect(find.byKey(const ValueKey('new_reveal_tag')), findsNothing);
   });
 
   testWidgets('displays custom elements in summary', (tester) async {

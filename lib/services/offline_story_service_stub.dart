@@ -12,7 +12,9 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models.dart';
-import '../models/local/story_local.dart';
+// The web model, named directly: this file is only ever compiled for the web,
+// and naming it lets the store be tested off the web too.
+import '../models/local/story_local_stub.dart';
 
 class OfflineStoryService {
   static const String _storageKey = 'isar_stories';
@@ -196,10 +198,10 @@ class OfflineStoryService {
     await saveStory(story);
   }
 
-  /// Web counterpart of the io [saveInteractiveProgressFields]. The web
-  /// StoryLocal stub does not define the interactive columns (segment number,
-  /// inventory, state, tone, length), so only the common fields are persisted;
-  /// text/metadata survive a close/reopen, which is enough to avoid orphaning.
+  /// Web counterpart of the io [saveInteractiveProgressFields]. Saves the
+  /// text read so far and where the reader is, so the library can show the
+  /// story and reopen a half-read one. Inventory and state are not kept
+  /// here: the server sends them again when the story is reopened.
   Future<void> saveInteractiveProgressFields({
     required String storyId,
     required String title,
@@ -209,14 +211,24 @@ class OfflineStoryService {
     required int currentSegmentNumber,
     required bool isCompleted,
     required DateTime createdAt,
+    String storyText = '',
     List<InventoryItemData>? inventory,
     StoryStateData? state,
     List<Character>? characters,
   }) async {
+    // A progress save must not undo a favorite or blank the text.
+    final existing = await getStory(storyId);
     final story = StoryLocal()
       ..storyId = storyId
       ..title = title
+      ..storyText =
+          storyText.isNotEmpty ? storyText : (existing?.storyText ?? '')
       ..theme = theme
+      ..tone = tone
+      ..length = length
+      ..currentSegmentNumber = currentSegmentNumber
+      ..isCompleted = isCompleted
+      ..isFavorite = existing?.isFavorite ?? false
       ..isInteractive = true
       ..createdAt = createdAt
       ..charactersJson = (characters != null && characters.isNotEmpty)

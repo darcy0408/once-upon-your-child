@@ -279,6 +279,15 @@ class ApiServiceManager {
     }
   }
 
+  /// The user id this device last signed in with, or null if it never has.
+  /// Unlike [getUserId] this makes no network call and never creates an
+  /// account.
+  Future<String?> storedUserId() async {
+    final prefs = await SharedPreferences.getInstance();
+    final id = prefs.getString(_userIdKey);
+    return (id == null || id.isEmpty) ? null : id;
+  }
+
   /// Get the current user ID
   Future<String?> getUserId() async {
     await _ensureAuthenticated();
@@ -743,7 +752,10 @@ class ApiServiceManager {
     // Sprout story that hits a validation/word-cap regen can run close to
     // that. Keep the client timeout above the backend ceiling so a slow but
     // successful generation still lands instead of being abandoned.
-    Duration requestTimeout = const Duration(seconds: 150),
+    // 480s: with Claude writing and then editing the story, a teen or adult
+    // story takes several minutes. The backend task limit is 600s, and giving
+    // up earlier starts a second, duplicate generation.
+    Duration requestTimeout = const Duration(seconds: 480),
     List<Map<String, dynamic>>? companionPets,
     List<dynamic>? companionCharacters,
     String storyLength = 'standard',
@@ -770,6 +782,9 @@ class ApiServiceManager {
     // Chunk 4: the picked scene's id and who lives there ({name, what,
     // personality}). Sent as `scenario_id` / `scene_residents`.
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -877,6 +892,7 @@ class ApiServiceManager {
         sensoryPalette: sensoryPalette,
         worldBible: worldBible,
         scenarioId: scenarioId,
+        previousStoryId: previousStoryId,
         sceneResidents: sceneResidents,
         moodPhysics: moodPhysics,
         lifeChallenge: lifeChallenge,
@@ -1162,6 +1178,9 @@ class ApiServiceManager {
     String? sensoryPalette,
     String? worldBible,
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -1288,6 +1307,7 @@ class ApiServiceManager {
           sensoryPalette: sensoryPalette,
           worldBible: worldBible,
           scenarioId: scenarioId,
+          previousStoryId: previousStoryId,
           sceneResidents: sceneResidents,
           moodPhysics: moodPhysics,
           lifeChallenge: lifeChallenge,
@@ -1479,6 +1499,9 @@ class ApiServiceManager {
     String? sensoryPalette,
     String? worldBible,
     String? scenarioId,
+    // "What happens next": the server id of the earlier story to carry on
+    // from. Sent as `previous_story_id`; the server looks the text up itself.
+    String? previousStoryId,
     List<Map<String, String>>? sceneResidents,
     Map<String, dynamic>? moodPhysics,
     String? lifeChallenge,
@@ -1550,6 +1573,8 @@ class ApiServiceManager {
         'sensoryPalette': sensoryPalette,
       if (worldBible != null && worldBible.isNotEmpty) 'worldBible': worldBible,
       if (scenarioId != null && scenarioId.isNotEmpty) 'scenario_id': scenarioId,
+      if (previousStoryId != null && previousStoryId.isNotEmpty)
+        'previous_story_id': previousStoryId,
       if (sceneResidents != null && sceneResidents.isNotEmpty)
         'scene_residents': sceneResidents,
       if (moodPhysics != null) 'moodPhysics': moodPhysics,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/local/story_local.dart';
+import '../models/local/story_local_adventure.dart';
 import '../theme/app_theme.dart';
 
 class StoryCard extends ConsumerWidget {
@@ -101,7 +102,10 @@ class StoryCard extends ConsumerWidget {
                   // Snippet
                   Expanded(
                     child: Text(
-                      story.storyText,
+                      story.isUnfinishedAdventure &&
+                              story.storyText.trim().isEmpty
+                          ? 'Your adventure is waiting for you.'
+                          : story.storyText,
                       maxLines: 4,
                       overflow: TextOverflow.fade,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -117,14 +121,45 @@ class StoryCard extends ConsumerWidget {
                     children: [
                       Icon(Icons.calendar_today, size: 12, color: Colors.grey.shade500),
                       const SizedBox(width: 4),
-                      Text(
-                        _formatDate(story.createdAt),
-                        style: TextStyle(
-                            fontSize: 12, color: Colors.grey.shade500),
+                      // The date gives way first, so the badge and menu
+                      // always fit on a narrow phone.
+                      Expanded(
+                        child: Text(
+                          _formatDate(story.createdAt),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              fontSize: 12, color: Colors.grey.shade500),
+                        ),
                       ),
-                      const Spacer(),
                       // Interactive Badge if applicable
-                      if (story.isInteractive)
+                      if (story.isUnfinishedAdventure)
+                        Container(
+                          key: const ValueKey('keep_going_badge'),
+                          margin: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.purple,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.play_arrow_rounded,
+                                  size: 14, color: Colors.white),
+                              SizedBox(width: 2),
+                              Text(
+                                'Keep going',
+                                style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white),
+                              ),
+                            ],
+                          ),
+                        )
+                      else if (story.isInteractive)
                         Container(
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
