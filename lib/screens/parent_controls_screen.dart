@@ -1793,7 +1793,7 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
     required Set<String> selected,
     required void Function(String tool, bool on) onToggle,
   }) {
-    return Wrap(
+    final chips = Wrap(
       spacing: AppSpacing.xs,
       runSpacing: AppSpacing.xs,
       children: [
@@ -1818,6 +1818,15 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
             ),
           ),
       ],
+    );
+    // A chip paints the theme's canvas colour underneath its own. The app
+    // theme leaves that white, which hid the light label of every chip that
+    // was not selected.
+    return Builder(
+      builder: (context) => Theme(
+        data: Theme.of(context).copyWith(canvasColor: Colors.transparent),
+        child: chips,
+      ),
     );
   }
 }
