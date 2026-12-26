@@ -31,14 +31,18 @@ logger = logging.getLogger(__name__)
 # A pure-OpenAI deployment can bump the paid model to a larger model via env
 # (OPENAI_PAID_MODEL) without a deploy, but the data did not justify paying for
 # GPT-5.4: it lost to mini on cost and speed and to Haiku on warmth. (Model IDs
-# are bare OpenAI slugs — e.g. "gpt-5-mini", "gpt-4.1".)
-OPENAI_PAID_MODEL = "gpt-5-mini"
-OPENAI_FREE_MODEL = "gpt-5-mini"
+# are bare OpenAI slugs — e.g. "gpt-5.4-mini", "gpt-4.1".)
+#
+# OpenAI retired gpt-5-mini in 2026-12 (404 model_not_found), so the defaults
+# moved to its successor, gpt-5.4-mini. That model has NOT been taste-tested;
+# re-run the comparison before making this provider the live story writer.
+OPENAI_PAID_MODEL = "gpt-5.4-mini"
+OPENAI_FREE_MODEL = "gpt-5.4-mini"
 
 # Hard fallback when tier resolution fails entirely (mirrors the OpenRouter /
 # Anthropic generators' defensive constant so we never crash on an unknown-tier
 # path).
-OPENAI_FALLBACK_MODEL = "gpt-5-mini"
+OPENAI_FALLBACK_MODEL = "gpt-5.4-mini"
 
 # Output budget. GPT-5 is a reasoning family: the Chat Completions API takes
 # ``max_completion_tokens`` (NOT the deprecated ``max_tokens``) and the budget
