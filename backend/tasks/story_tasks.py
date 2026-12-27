@@ -1134,6 +1134,51 @@ def _post_process_sprout_pages(
 # the safe-fallback regeneration instead.
 _REFUSAL_SENTINEL = "wasn't able to create that story"
 
+
+def _safe_replacement_story(
+    filter_fn, fallback_text, theme, character_name, companion, age, flag_source
+):
+    """Pick the story that replaces one moderation rejected.
+
+    ``fallback_text`` is the regenerated story. It is written by the same
+    provider as the rejected one, and when the LLM classifier is down nothing
+    else screens it, so it gets the keyword filter here (title and body). If it
+    trips the filter, is a provider refusal, or is empty, the fixed template
+    story is used instead: the rejected story is never the one that is kept.
+
+    Returns the ``_safe_extract_title_and_gem`` tuple for the chosen story.
+    """
+    extracted = _safe_extract_title_and_gem(fallback_text, theme)
+    title, body = extracted[0], extracted[2]
+    if not body:
+        problem = "empty"
+    elif _REFUSAL_SENTINEL in body[:160]:
+        # Even the stripped-down fallback prompt was refused — providers are
+        # hard-blocking. Alertable: a spike means something systemic (key,
+        # quota, upstream filter change).
+        problem = "refused"
+    elif filter_fn(body, age)[1] or filter_fn(title or "", age)[1]:
+        problem = "keyword_flagged"
+    else:
+        return extracted
+
+    logger.error(
+        "story_generation_fallback_%s flag_source=%s — using the template story",
+        problem,
+        flag_source,
+    )
+    template = _safe_extract_title_and_gem(
+        _fallback_story(theme, character_name, companion), theme
+    )
+    if filter_fn(template[2], age)[1] or filter_fn(template[0] or "", age)[1]:
+        # The template only repeats the hero's name, the companion and the
+        # theme; if it trips the filter, one of those is the cause.
+        template = _safe_extract_title_and_gem(
+            _fallback_story("Magical", "our hero", None), "Magical"
+        )
+    return template
+
+
 # Chunk-7b: cap on how much of a failing draft the revision retry feeds back.
 # ~6k tokens of draft; anything longer only fails validation on grounds
 # (meta-leak / missing names) where the head of the draft carries the fix
@@ -3123,15 +3168,15 @@ def generate_story_task(self, **kwargs: Dict[str, Any]) -> Dict[str, Any]:
                     fallback_pages,
                     fallback_post,
                     fallback_metadata,
-                ) = _safe_extract_title_and_gem(fallback_text, theme)
-                if fallback_body and _REFUSAL_SENTINEL in fallback_body[:160]:
-                    # Even the stripped-down fallback prompt was refused —
-                    # providers are hard-blocking. Alertable: a spike means
-                    # something systemic (key, quota, upstream filter change).
-                    logger.error(
-                        "story_generation_fallback_refused flag_source=%s", flag_source
-                    )
-                    fallback_body = ""
+                ) = _safe_replacement_story(
+                    _filter_fn,
+                    fallback_text,
+                    theme,
+                    character_name,
+                    companion,
+                    age,
+                    flag_source,
+                )
                 if fallback_body:
                     title = fallback_title
                     story_body = fallback_body
