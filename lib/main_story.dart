@@ -52,6 +52,7 @@ import 'settings_screen.dart' deferred as settings_screen;
 import 'screens/life_quest_screen.dart';
 import 'screens/adult_meditation_screen.dart';
 import 'screens/dev/loading_preview_screen.dart';
+import 'screens/dev/story_wait_preview_screen.dart';
 import 'widgets/safe_asset_image.dart';
 // welcome_screen and wizard_story_screen imported at top of file
 
@@ -87,6 +88,7 @@ class StoryCreatorApp extends ConsumerWidget {
         '/story-home': (context) =>
             const StoryScreen(), // Keep old screen accessible
         '/dev/loading-preview': (context) => const LoadingPreviewScreen(),
+        '/dev/story-wait-preview': (context) => const StoryWaitPreviewScreen(),
       },
       debugShowCheckedModeBanner: false,
       builder: (context, child) {

@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../theme/app_theme.dart';
 import '../utils/motion_utils.dart';
 import 'safe_asset_image.dart';
+import 'waiting_riddle_card.dart';
 
 /// A magical loading view with a central weaving "loom" animation,
 /// orbiting sparkles, rotating flavor messages, and layered aura glows.
@@ -15,8 +16,10 @@ import 'safe_asset_image.dart';
 class MagicalLoadingView extends StatefulWidget {
   final String status;
   final VoidCallback? onCancel;
+
   /// Path to companion image (asset or URL). Shown bouncing for sprout band.
   final String? companionImagePath;
+
   /// When true, shows the child-friendly star constellation instead of the loom.
   final bool isSproutBand;
 
@@ -40,6 +43,12 @@ class MagicalLoadingView extends StatefulWidget {
   /// FeatureFlags.partialStoryPreviewEnabled at the call site.
   final String? partialText;
 
+  /// When true, the rotating flavor line is replaced by a tap-to-reveal
+  /// riddle card ([WaitingRiddleCard]) so a reader has something to do for
+  /// the whole wait. Written for the Explorer (6-8) band; ignored for Sprout
+  /// (pre-readers get the star-catcher instead).
+  final bool showRiddles;
+
   const MagicalLoadingView({
     super.key,
     required this.status,
@@ -48,6 +57,7 @@ class MagicalLoadingView extends StatefulWidget {
     this.isSproutBand = false,
     this.progress,
     this.partialText,
+    this.showRiddles = false,
   });
 
   @override
@@ -206,6 +216,26 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
     return idx.clamp(0, steps - 1);
   }
 
+  /// Timer fallback for callers with no real progress signal. It walks the
+  /// first three steps and then stays on "Writing the story": a real wait is
+  /// a couple of minutes, and a timer cannot know when the story is nearly
+  /// done, so it never lights "Almost ready!". Only real progress does (see
+  /// [_stepIndexForProgress]). The old version lit it after about 9 seconds.
+  void _startBlindStepTimer() {
+    _stepTimer?.cancel();
+    _stepTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      final next = _blindStepForElapsed(_elapsedSeconds);
+      if (next > _stepIndex) setState(() => _stepIndex = next);
+    });
+  }
+
+  static int _blindStepForElapsed(int seconds) {
+    if (seconds >= 15) return 2;
+    if (seconds >= 6) return 1;
+    return 0;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -254,8 +284,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
     final spawnIntervalMs = widget.isSproutBand ? 2800 : 2000;
     final maxTargetsLive = 3;
     final baseTtlMs = 2400; // non-sprout lifetime; sprout: see _spawnSproutStar
-    _targetSpawnTimer =
-        Timer.periodic(const Duration(milliseconds: 100), (_) {
+    _targetSpawnTimer = Timer.periodic(const Duration(milliseconds: 100), (_) {
       if (!mounted) return;
       setState(() {
         final now = DateTime.now();
@@ -295,13 +324,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
     if (widget.progress != null) {
       _stepIndex = _stepIndexForProgress(widget.progress!);
     } else {
-      // Advance progress steps every ~3s (4 steps over ~12s expected wait)
-      _stepTimer = Timer.periodic(const Duration(milliseconds: 3100), (_) {
-        if (!mounted) return;
-        setState(() {
-          if (_stepIndex < _adventureSteps.length - 1) _stepIndex++;
-        });
-      });
+      _startBlindStepTimer();
     }
 
     if (widget.isSproutBand) {
@@ -373,12 +396,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
       }
     } else if (oldWidget.progress != null && _stepTimer == null) {
       // Reverted to a non-streaming caller: restart the blind-timer fallback.
-      _stepTimer = Timer.periodic(const Duration(milliseconds: 3100), (_) {
-        if (!mounted) return;
-        setState(() {
-          if (_stepIndex < _adventureSteps.length - 1) _stepIndex++;
-        });
-      });
+      _startBlindStepTimer();
     }
   }
 
@@ -760,14 +778,13 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
               duration: const Duration(milliseconds: 600),
               child: Text(
                 _elapsedSeconds >= 90
-                    ? 'Taking a little longer than usual — almost there! ✨'
+                    ? 'Still writing — a good story can take a couple of minutes ✨'
                     : '${_elapsedSeconds}s',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: _elapsedSeconds >= 90 ? 12 : 11,
-                  color: _elapsedSeconds >= 90
-                      ? AppColors.gold
-                      : Colors.white38,
+                  color:
+                      _elapsedSeconds >= 90 ? AppColors.gold : Colors.white38,
                   fontStyle: _elapsedSeconds >= 90
                       ? FontStyle.italic
                       : FontStyle.normal,
@@ -775,50 +792,54 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Container(
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 54),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.36),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.58),
-                  width: 1,
+            if (widget.showRiddles && !widget.isSproutBand)
+              const WaitingRiddleCard()
+            else
+              Container(
+                width: double.infinity,
+                constraints: const BoxConstraints(minHeight: 54),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.36),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.58),
+                    width: 1,
+                  ),
                 ),
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 650),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, anim) {
-                  return FadeTransition(
-                    opacity: anim,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.08),
-                        end: Offset.zero,
-                      ).animate(anim),
-                      child: child,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 650),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, anim) {
+                    return FadeTransition(
+                      opacity: anim,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0, 0.08),
+                          end: Offset.zero,
+                        ).animate(anim),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Center(
+                    child: Text(
+                      _phaseMessages[_messageIndex],
+                      key: ValueKey<int>(_messageIndex),
+                      textAlign: TextAlign.center,
+                      softWrap: true,
+                      maxLines: 3,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: Colors.white70,
+                            fontStyle: FontStyle.italic,
+                            fontWeight: FontWeight.w600,
+                          ),
                     ),
-                  );
-                },
-                child: Center(
-                  child: Text(
-                    _phaseMessages[_messageIndex],
-                    key: ValueKey<int>(_messageIndex),
-                    textAlign: TextAlign.center,
-                    softWrap: true,
-                    maxLines: 3,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.white70,
-                          fontStyle: FontStyle.italic,
-                          fontWeight: FontWeight.w600,
-                        ),
                   ),
                 ),
               ),
-            ),
             // ── Streaming story preview (PERF-01) ─────────────────────────
             if (!widget.isSproutBand &&
                 (widget.partialText?.trim().isNotEmpty ?? false)) ...[
@@ -997,12 +1018,11 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                                     [_pulseController, _rotationController]),
                                 builder: (context, _) {
                                   final pulse = _pulseController.value;
-                                  final rotation =
-                                      _rotationController.value *
-                                              2 *
-                                              pi *
-                                              0.25 +
-                                          target.spawnRotation;
+                                  final rotation = _rotationController.value *
+                                          2 *
+                                          pi *
+                                          0.25 +
+                                      target.spawnRotation;
                                   final haloSize =
                                       targetSize * (0.95 + 0.20 * pulse);
                                   return SizedBox(
@@ -1019,8 +1039,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                                             gradient: RadialGradient(
                                               colors: [
                                                 AppColors.gold.withValues(
-                                                    alpha: 0.22 +
-                                                        0.20 * pulse),
+                                                    alpha: 0.22 + 0.20 * pulse),
                                                 AppColors.gold
                                                     .withValues(alpha: 0.0),
                                               ],
@@ -1084,8 +1103,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                                   : const ColoredBox(
                                       color: Color(0xFF3A1060),
                                       child: Icon(Icons.auto_awesome,
-                                          size: 64,
-                                          color: Color(0xFF9E6CFF)),
+                                          size: 64, color: Color(0xFF9E6CFF)),
                                     ),
                             ),
                           ),
@@ -1122,9 +1140,8 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                   isLit ? Icons.star_rounded : Icons.star_outline_rounded,
                   key: ValueKey(isLit),
                   size: 36,
-                  color: isLit
-                      ? const Color(0xFFFFD700)
-                      : const Color(0xFFB0A0CC),
+                  color:
+                      isLit ? const Color(0xFFFFD700) : const Color(0xFFB0A0CC),
                   shadows: isLit
                       ? [
                           const Shadow(
@@ -1147,12 +1164,14 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
     if (path.startsWith('assets/')) {
       return SafeAssetImage(path,
           fit: BoxFit.cover,
-          placeholder: const Icon(Icons.auto_awesome, size: 64, color: Color(0xFF9E6CFF)));
+          placeholder: const Icon(Icons.auto_awesome,
+              size: 64, color: Color(0xFF9E6CFF)));
     }
     if (path.startsWith('http')) {
-      return Image.network(path, fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) =>
-              const Icon(Icons.auto_awesome, size: 64, color: Color(0xFF9E6CFF)));
+      return Image.network(path,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => const Icon(Icons.auto_awesome,
+              size: 64, color: Color(0xFF9E6CFF)));
     }
     return const Icon(Icons.auto_awesome, size: 64, color: Color(0xFF9E6CFF));
   }
@@ -1483,10 +1502,10 @@ class _Firework {
 }
 
 class _FireworkParticle {
-  final double angle;    // radians, direction of travel
+  final double angle; // radians, direction of travel
   final double distance; // peak travel distance in px
   final Color color;
-  final double size;     // sparkle radius at peak
+  final double size; // sparkle radius at peak
 
   _FireworkParticle({
     required this.angle,
@@ -1536,8 +1555,8 @@ class _FireworkPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round,
       );
 
-      _drawSparkle(canvas, pos, p.size * (1.0 - 0.35 * progress), p.color,
-          opacity);
+      _drawSparkle(
+          canvas, pos, p.size * (1.0 - 0.35 * progress), p.color, opacity);
     }
   }
 
