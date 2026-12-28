@@ -298,7 +298,7 @@ class _ThemedNameInputState extends State<ThemedNameInput>
                             fontWeight: FontWeight.w400,
                           )
                         : TextStyle(
-                            color: Colors.white30,
+                            color: Colors.white70,
                             fontSize: widget.fontSize * 0.85,
                           ),
                     border: InputBorder.none,

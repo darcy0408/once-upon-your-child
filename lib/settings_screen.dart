@@ -76,6 +76,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 20),
                   decoration: InputDecoration(
                     labelText: 'Answer',
+                    labelStyle: const TextStyle(color: AppColors.hintOnDark),
+                    floatingLabelStyle:
+                        const TextStyle(color: AppColors.hintOnDark),
                     hintText: '?',
                     hintStyle: const TextStyle(color: AppColors.hintOnDark),
                     errorText: error,
@@ -158,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: TextStyle(
                           fontFamily: band.uiFontFamily,
                           fontSize: 13,
-                          color: Colors.grey)),
+                          color: band.onCard.withValues(alpha: 0.8))),
                   trailing:
                       const Icon(Icons.chevron_right, color: Color(0xFFD4A0FF)),
                   onTap: _unlockParentSettings,
@@ -252,9 +255,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             const Text('Text Size', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Make in-app text bigger or smaller',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
+              style: TextStyle(
+                  fontSize: 13,
+                  color: (Theme.of(context).extension<AgeBandThemeData>() ??
+                          explorerTheme)
+                      .onCard
+                      .withValues(alpha: 0.8)),
             ),
             Row(
               children: [
@@ -476,6 +484,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           spacing: AppSpacing.sm,
           children: [
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: onDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -486,6 +495,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: const Text('Privacy Policy'),
             ),
             TextButton(
+              style: TextButton.styleFrom(foregroundColor: onDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(

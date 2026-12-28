@@ -457,6 +457,8 @@ class _HeroPetCardState extends State<HeroPetCard> {
                   }),
                 ),
                 TextButton(
+                  style: TextButton.styleFrom(
+                      foregroundColor: const Color(0xFFFFD700)),
                   onPressed: () => setState(() => _isEditing = true),
                   child: const Text('Edit'),
                 ),
@@ -467,11 +469,15 @@ class _HeroPetCardState extends State<HeroPetCard> {
               spacing: 8,
               children: [
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFFFD700)),
                   onPressed: _addAnotherPet,
                   icon: const Icon(Icons.add),
                   label: const Text('Add another companion'),
                 ),
                 OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFFFD700)),
                   onPressed: () =>
                       widget.onPickPhoto(petIndex: _selectedPetIndex),
                   icon: const Icon(Icons.camera_alt),

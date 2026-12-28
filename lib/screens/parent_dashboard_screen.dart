@@ -481,7 +481,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             width: 80,
             child: Text(
               _relativeDate(event.date),
-              style: const TextStyle(color: Colors.white38, fontSize: 11),
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
               textAlign: TextAlign.right,
             ),
           ),
@@ -523,7 +523,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
         child: Text(
           message,
-          style: const TextStyle(color: Colors.white38, fontSize: 13),
+          style: const TextStyle(color: Colors.white54, fontSize: 13),
         ),
       );
 }

@@ -337,7 +337,7 @@ class _ChildProfileManagerScreenState
                       const SizedBox(height: 8),
                       const Text('Tap + Add Profile to get started',
                           style: TextStyle(
-                              color: Colors.white38, fontSize: 13)),
+                              color: Colors.white54, fontSize: 13)),
                     ],
                   ),
                 )

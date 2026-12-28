@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'subscription_models.dart';
+import 'theme/app_theme.dart';
 import 'services/analytics_service.dart';
 import 'services/payment/payment_channel.dart';
 import 'widgets/subscribe_button.dart';
@@ -58,7 +59,11 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
           ),
         ),
         child: SingleChildScrollView(
-          child: Column(
+          // Everything below the header sits on white, and uncoloured text
+          // paints white: default to dark ink. The header sets its own white.
+          child: DefaultTextStyle.merge(
+              style: const TextStyle(color: AppColors.textDark),
+              child: Column(
             children: [
               // Header section
               Padding(
@@ -178,7 +183,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                         'Cancel anytime • Safe & Secure',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey,
+                          color: Color(0xFF616161),
                         ),
                       ),
                     ],
@@ -187,7 +192,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
 
               const SizedBox(height: 40),
             ],
-          ),
+          )),
         ),
       ),
     );
@@ -223,6 +228,10 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
     final isSelected = _selectedTier == pricing.tier;
     final price = _isYearly ? pricing.yearlyPrice : pricing.monthlyPrice;
     final perMonth = _isYearly ? price / 12 : price;
+    // Amber text and icons on white are unreadable.
+    final tierInk = pricing.tier.color == Colors.amber
+        ? const Color(0xFF8A5A00)
+        : pricing.tier.color;
 
     return GestureDetector(
       onTap: () {
@@ -260,7 +269,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                     children: [
                       Icon(
                         pricing.tier.icon,
-                        color: pricing.tier.color,
+                        color: tierInk,
                         size: 32,
                       ),
                       const SizedBox(width: 12),
@@ -273,7 +282,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                               style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold,
-                                color: pricing.tier.color,
+                                color: tierInk,
                               ),
                             ),
                             if (_isYearly && pricing.yearlySavings > 0)
@@ -281,7 +290,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                                 'Save \$${pricing.yearlySavings.toStringAsFixed(2)}/year',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.green.shade700,
+                                  color: Colors.green.shade800,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -302,7 +311,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                             '/month',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey,
+                              color: Color(0xFF616161),
                             ),
                           ),
                         ],
@@ -318,7 +327,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                           children: [
                             Icon(
                               Icons.check_circle,
-                              color: pricing.tier.color,
+                              color: tierInk,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -352,8 +361,12 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                   ),
                   child: Text(
                     pricing.badge!,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: ThemeData.estimateBrightnessForColor(
+                                  pricing.tier.color) ==
+                              Brightness.light
+                          ? AppColors.textDark
+                          : Colors.white,
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
                     ),

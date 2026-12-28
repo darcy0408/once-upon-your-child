@@ -1168,6 +1168,9 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
           style: GoogleFonts.fredoka(color: Colors.white),
           decoration: InputDecoration(
             labelText: 'Custom caregiver name',
+            labelStyle: GoogleFonts.fredoka(color: AppColors.hintOnDark),
+            floatingLabelStyle:
+                GoogleFonts.fredoka(color: AppColors.hintOnDark),
             hintText: 'e.g. Tata, Abuela, Yia Yia',
             hintStyle: GoogleFonts.fredoka(color: AppColors.hintOnDark),
             enabledBorder: const UnderlineInputBorder(
@@ -1454,6 +1457,9 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
                   decoration: InputDecoration(
                     isDense: true,
                     labelText: 'Answer',
+                    labelStyle: const TextStyle(color: AppColors.hintOnDark),
+                    floatingLabelStyle:
+                        const TextStyle(color: AppColors.hintOnDark),
                     contentPadding: const EdgeInsets.symmetric(
                         horizontal: 12, vertical: 10),
                     enabledBorder: OutlineInputBorder(

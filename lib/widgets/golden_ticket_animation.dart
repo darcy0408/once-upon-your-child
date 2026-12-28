@@ -192,7 +192,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
                     letterSpacing: 4,
                     fontWeight: FontWeight.w300,
                     fontSize: 12,
-                    color: Colors.grey,
+                    color: Color(0xFF616161),
                   ),
                 ),
                 const Spacer(),
@@ -202,7 +202,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
                   'SAVED TO LIBRARY',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: AppColors.gold,
+                    color: Color(0xFF8A6500),
                   ),
                 ),
               ],

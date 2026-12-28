@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/subscription_status.dart';
 import '../services/subscription_service.dart';
+import '../theme/age_band_theme.dart';
+import '../theme/app_theme.dart';
+import 'app_card.dart';
 
 class SubscriptionStatusBanner extends StatelessWidget {
   final Stream<SubscriptionStatus>? statusStream;
@@ -43,7 +46,8 @@ class SubscriptionStatusBanner extends StatelessWidget {
           children: [
             CircularProgressIndicator(strokeWidth: 2),
             SizedBox(width: 12),
-            Text('Syncing subscription status...'),
+            Text('Syncing subscription status...',
+                style: TextStyle(color: AppColors.textDark)),
           ],
         ),
       ),
@@ -57,9 +61,14 @@ class SubscriptionStatusBanner extends StatelessWidget {
         ? 'Cancels on ${_formatDate(status.currentPeriodEnd)}'
         : 'Renews on ${_formatDate(status.currentPeriodEnd)}';
 
+    final band =
+        Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
+
     return Card(
+      color: band.cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
+      child: CardInk(
+          child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
@@ -80,24 +89,26 @@ class SubscriptionStatusBanner extends StatelessWidget {
                     'Current plan: ${status.tier.displayName}',
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
+                      color: band.onCard,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Status: ${_formatStatus(status.status)}',
-                    style: textTheme.bodyMedium?.copyWith(color: Colors.black87),
+                    style: textTheme.bodyMedium?.copyWith(color: band.onCard),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     periodLabel,
-                    style: textTheme.bodySmall?.copyWith(color: Colors.black54),
+                    style: textTheme.bodySmall
+                        ?.copyWith(color: band.onCard.withValues(alpha: 0.8)),
                   ),
                 ],
               ),
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

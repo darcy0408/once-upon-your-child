@@ -241,7 +241,8 @@ class _ColoringScreenState extends State<ColoringScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('Brush:',
-                    style: TextStyle(fontSize: 12, color: Colors.grey)),
+                    style:
+                        TextStyle(fontSize: 12, color: Colors.grey.shade700)),
                 const SizedBox(width: 8),
                 ...[
                   {
@@ -280,6 +281,7 @@ class _ColoringScreenState extends State<ColoringScreen> {
                       ),
                       child: Text(opt['label'] as String,
                           style: TextStyle(
+                              color: Colors.grey.shade800,
                               fontSize: opt['fontSize'] as double)),
                     ),
                   );

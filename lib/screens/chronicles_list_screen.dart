@@ -6,7 +6,9 @@ import '../models/local/story_local.dart';
 import '../services/chronicle_service.dart';
 import '../services/isar_service.dart';
 import '../services/offline_story_service.dart';
+import '../theme/age_band_theme.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_card.dart';
 import '../widgets/app_button.dart';
 import '../story_result_screen.dart';
 import 'chronicle_screen.dart';
@@ -173,6 +175,8 @@ class _ChroniclesListScreenState extends State<ChroniclesListScreen> {
     final hasSavedStories = isSprout && _savedStories.isNotEmpty;
     final hasChronicles = _chronicles.isNotEmpty;
     final showEmptyState = _chronicles.isEmpty && (!isSprout || _savedStories.isEmpty);
+    final band =
+        Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -210,9 +214,11 @@ class _ChroniclesListScreenState extends State<ChroniclesListScreen> {
                     const SizedBox(height: 8),
                     ..._savedStories.map((s) => Card(
                           margin: const EdgeInsets.only(bottom: 10),
-                          child: ListTile(
-                            leading: const Icon(Icons.auto_stories,
-                                color: Colors.deepPurple),
+                          color: band.cardColor,
+                          child: CardInk(
+                              child: ListTile(
+                            leading: Icon(Icons.auto_stories,
+                                color: band.onCard),
                             title: Text(
                               s.title,
                               style:
@@ -229,7 +235,7 @@ class _ChroniclesListScreenState extends State<ChroniclesListScreen> {
                             trailing:
                                 const Icon(Icons.arrow_forward_ios, size: 16),
                             onTap: () => _openSavedStory(s),
-                          ),
+                          )),
                         )),
                     if (hasChronicles) ...[
                       const SizedBox(height: 16),
@@ -250,9 +256,10 @@ class _ChroniclesListScreenState extends State<ChroniclesListScreen> {
                       final isOneChapter = c.chapterCount == 1;
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
-                        child: ListTile(
-                          leading: const Icon(Icons.menu_book,
-                              color: Colors.deepPurple),
+                        color: band.cardColor,
+                        child: CardInk(
+                            child: ListTile(
+                          leading: Icon(Icons.menu_book, color: band.onCard),
                           title: Text(c.title,
                               style: const TextStyle(
                                   fontWeight: FontWeight.bold)),
@@ -270,18 +277,18 @@ class _ChroniclesListScreenState extends State<ChroniclesListScreen> {
                                         color:
                                             Colors.deepPurple.withAlpha(80)),
                                   ),
-                                  child: const Text(
+                                  child: Text(
                                     'Start Chapter 2! ✨',
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
-                                      color: Colors.deepPurple,
+                                      color: band.onCard,
                                     ),
                                   ),
                                 )
                               : const Icon(Icons.arrow_forward_ios, size: 16),
                           onTap: () => _navigateToChronicle(c),
-                        ),
+                        )),
                       );
                     }),
                 ],
@@ -339,13 +346,20 @@ class _NewChronicleDialogState extends State<_NewChronicleDialog> {
         children: [
           TextField(
             controller: _titleController,
-            decoration: const InputDecoration(labelText: 'Title'),
+            style: const TextStyle(color: AppColors.textDark),
+            decoration:
+                const InputDecoration(labelText: 'Title', filled: false),
             maxLength: 60,
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _genre,
-            decoration: const InputDecoration(labelText: 'Genre'),
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(color: AppColors.textDark),
+            decoration:
+                const InputDecoration(labelText: 'Genre', filled: false),
             items: _genres
                 .map((g) =>
                     DropdownMenuItem(value: g, child: Text(g)))

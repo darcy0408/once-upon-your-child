@@ -201,7 +201,7 @@ class CreativeBriefWidget extends StatelessWidget {
               Text(
                 'optional',
                 style: GoogleFonts.sourceSans3(
-                  color: Colors.white30,
+                  color: Colors.white.withAlpha(140),
                   fontSize: 10,
                   letterSpacing: 0.5,
                 ),
@@ -210,7 +210,7 @@ class CreativeBriefWidget extends StatelessWidget {
           ],
         ),
         iconColor: accent,
-        collapsedIconColor: Colors.white30,
+        collapsedIconColor: Colors.white.withAlpha(140),
         children: [content],
       ),
     );
@@ -234,7 +234,7 @@ class CreativeBriefWidget extends StatelessWidget {
         subtitle: Text(
           'Load an existing hero profile',
           style: TextStyle(
-              color: Colors.white.withAlpha(80), fontSize: 10, height: 1.5),
+              color: Colors.white.withAlpha(140), fontSize: 10, height: 1.5),
         ),
         iconColor: accent,
         collapsedIconColor: accent,
@@ -254,7 +254,7 @@ class CreativeBriefWidget extends StatelessWidget {
                 style: const TextStyle(color: Colors.white, fontSize: 14)),
             subtitle: Text(char.role,
                 style: TextStyle(
-                    color: Colors.white.withAlpha(100), fontSize: 11)),
+                    color: Colors.white.withAlpha(140), fontSize: 11)),
             trailing: Icon(Icons.file_upload_outlined, color: accent, size: 18),
             onTap: () => onLoadCharacter(char),
           );
@@ -306,7 +306,7 @@ class CreativeBriefWidget extends StatelessWidget {
         Text(
           'CHARACTER GENDER',
           style: GoogleFonts.sourceSans3(
-            color: Colors.white.withAlpha(100),
+            color: Colors.white.withAlpha(140),
             fontSize: 10,
             fontWeight: FontWeight.bold,
           ),
@@ -433,7 +433,7 @@ class CreativeBriefWidget extends StatelessWidget {
           TextSpan(
             text: 'CORE ARCHETYPE',
             style: GoogleFonts.sourceSans3(
-                color: Colors.white.withAlpha(100),
+                color: Colors.white.withAlpha(140),
                 fontSize: 10,
                 fontWeight: FontWeight.bold),
             children: const [
@@ -675,7 +675,7 @@ class CreativeBriefWidget extends StatelessWidget {
         Text(
           'CAST',
           style: GoogleFonts.sourceSans3(
-              color: Colors.white.withAlpha(100),
+              color: Colors.white.withAlpha(140),
               fontSize: 10,
               fontWeight: FontWeight.bold),
         ),
@@ -782,7 +782,7 @@ class CreativeBriefWidget extends StatelessWidget {
         Text(
           'PRIMARY SETTING',
           style: GoogleFonts.sourceSans3(
-              color: Colors.white.withAlpha(100),
+              color: Colors.white.withAlpha(140),
               fontSize: 10,
               fontWeight: FontWeight.bold),
         ),
@@ -838,7 +838,7 @@ class CreativeBriefWidget extends StatelessWidget {
           Text(
             'GENRE',
             style: GoogleFonts.sourceSans3(
-                color: Colors.white.withAlpha(100),
+                color: Colors.white.withAlpha(140),
                 fontSize: 10,
                 fontWeight: FontWeight.bold),
           ),

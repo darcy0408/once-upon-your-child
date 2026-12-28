@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/local/story_local.dart';
 import '../models/local/story_local_adventure.dart';
+import '../theme/age_band_theme.dart';
 import '../theme/app_theme.dart';
 
 class StoryCard extends ConsumerWidget {
@@ -33,8 +34,13 @@ class StoryCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Determine gradient based on theme
     final gradient = _getThemeGradient(story.theme);
+    final band =
+        Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
+    final ink = band.onCard;
+    final mutedInk = ink.withValues(alpha: 0.8);
 
     return Card(
+      color: band.cardColor,
       elevation: 4,
       shadowColor: gradient.colors.first.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -71,7 +77,7 @@ class StoryCard extends ConsumerWidget {
                       IconButton(
                         icon: Icon(
                           story.isFavorite ? Icons.favorite : Icons.favorite_border,
-                          color: story.isFavorite ? Colors.red : Colors.grey.shade400,
+                          color: story.isFavorite ? Colors.red : mutedInk,
                           size: 20,
                         ),
                         tooltip: 'Toggle favorite',
@@ -93,6 +99,7 @@ class StoryCard extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
+                          color: ink,
                           fontFamily: 'Quicksand', // Ensure Magical font if available
                           height: 1.2,
                         ),
@@ -109,7 +116,7 @@ class StoryCard extends ConsumerWidget {
                       maxLines: 4,
                       overflow: TextOverflow.fade,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.black54,
+                            color: mutedInk,
                             height: 1.4,
                           ),
                     ),
@@ -119,7 +126,7 @@ class StoryCard extends ConsumerWidget {
                   // Footer: Date & Actions
                   Row(
                     children: [
-                      Icon(Icons.calendar_today, size: 12, color: Colors.grey.shade500),
+                      Icon(Icons.calendar_today, size: 12, color: mutedInk),
                       const SizedBox(width: 4),
                       // The date gives way first, so the badge and menu
                       // always fit on a narrow phone.
@@ -128,8 +135,7 @@ class StoryCard extends ConsumerWidget {
                           _formatDate(story.createdAt),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              fontSize: 12, color: Colors.grey.shade500),
+                          style: TextStyle(fontSize: 12, color: mutedInk),
                         ),
                       ),
                       // Interactive Badge if applicable
@@ -175,7 +181,7 @@ class StoryCard extends ConsumerWidget {
                         ),
                       // More Options
                        PopupMenuButton<String>(
-                        icon: Icon(Icons.more_horiz, color: Colors.grey.shade600),
+                        icon: Icon(Icons.more_horiz, color: mutedInk),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                          onSelected: (value) {

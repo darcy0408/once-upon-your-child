@@ -41,26 +41,7 @@ class AppCard extends StatelessWidget {
         padding: padding,
         child: Material(
           type: MaterialType.transparency,
-          child: DefaultTextStyle.merge(
-            style: TextStyle(color: band.onCard),
-            // ListTile does NOT read the DefaultTextStyle above it: it resolves
-            // its title/subtitle from ListTileTheme, falling back to the global
-            // textTheme, whose ink is picked for a light surface. So every
-            // ListTile inside an AppCard rendered its title in near-black on
-            // the card's dark band color while sibling plain Text was correct —
-            // visible in Settings, where the Dashboard / Weekly Recap / Child
-            // Profiles / Subscription titles were unreadable but their
-            // subtitles were fine. Setting the ListTileTheme here fixes the
-            // whole class at once instead of per call site.
-            child: ListTileTheme.merge(
-              textColor: band.onCard,
-              iconColor: band.onCard,
-              child: IconTheme.merge(
-                data: IconThemeData(color: band.onCard),
-                child: child,
-              ),
-            ),
-          ),
+          child: CardInk(child: child),
         ),
       ),
     );
@@ -74,5 +55,47 @@ class AppCard extends StatelessWidget {
     }
 
     return card;
+  }
+}
+
+/// Makes everything inside a band-coloured card use the card's ink
+/// ([AgeBandThemeData.onCard]). Use it inside a Material `Card` whose colour is
+/// `band.cardColor`; [AppCard] already applies it.
+class CardInk extends StatelessWidget {
+  final Widget child;
+
+  const CardInk({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final band = Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
+    return DefaultTextStyle.merge(
+      style: TextStyle(color: band.onCard),
+      // ListTile does NOT read the DefaultTextStyle above it: it resolves its
+      // title/subtitle from ListTileTheme, falling back to the global
+      // textTheme, whose ink is picked for a light surface. So every ListTile
+      // inside an AppCard rendered its title in near-black on the card's dark
+      // band color while sibling plain Text was correct — visible in Settings,
+      // where the Dashboard / Weekly Recap / Child Profiles / Subscription
+      // titles were unreadable but their subtitles were fine. Setting the
+      // ListTileTheme here fixes the whole class at once instead of per call
+      // site.
+      child: ListTileTheme.merge(
+        textColor: band.onCard,
+        iconColor: band.onCard,
+        child: ExpansionTileTheme(
+          data: ExpansionTileThemeData(
+            textColor: band.onCard,
+            collapsedTextColor: band.onCard,
+            iconColor: band.onCard,
+            collapsedIconColor: band.onCard,
+          ),
+          child: IconTheme.merge(
+            data: IconThemeData(color: band.onCard),
+            child: child,
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -189,16 +189,27 @@ class AppTheme {
     final error = AppColors.error;
 
     final base = ThemeData.light();
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: effectiveAccent,
+      primary: effectivePrimary,
+      secondary: effectiveAccent,
+      surface: surface,
+      error: error,
+    );
+    final textTheme = band.buildUITextTheme(base.textTheme);
     return base.copyWith(
       scaffoldBackgroundColor: band.gradientStart,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: effectiveAccent,
-        primary: effectivePrimary,
-        secondary: effectiveAccent,
-        surface: surface,
-        error: error,
+      colorScheme: colorScheme,
+      textTheme: textTheme,
+      // A dialog with no backgroundColor sits on a light container derived
+      // from the seed (in every band, dark ones included), while bodyMedium
+      // carries no colour and so paints white. Give dialog content the matching
+      // dark ink. A dialog that sets a dark background must colour its own
+      // content.
+      dialogTheme: DialogThemeData(
+        contentTextStyle:
+            textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface),
       ),
-      textTheme: band.buildUITextTheme(base.textTheme),
       cardTheme: CardThemeData(
         color: surface,
         elevation: 4,

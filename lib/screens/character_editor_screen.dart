@@ -150,9 +150,11 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
               children: [
                 TextField(
                   controller: nameController,
+                  style: const TextStyle(color: AppColors.textDark),
                   decoration: const InputDecoration(
                     labelText: 'Pet Name',
                     hintText: 'e.g. Fluffy',
+                    filled: false,
                   ),
                   onChanged: (v) => setState(() {}),
                 ),
@@ -165,13 +167,17 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                   onChanged: (v) {
                     if (v != null) setState(() => species = v);
                   },
-                  decoration: const InputDecoration(labelText: 'Species'),
+                  style: _fieldItemStyle(context),
+                  decoration: const InputDecoration(
+                      labelText: 'Species', filled: false),
                 ),
                 const SizedBox(height: 16),
                 TextField(
+                  style: const TextStyle(color: AppColors.textDark),
                   decoration: const InputDecoration(
                     labelText: 'Personality',
                     hintText: 'e.g. Playful and curious',
+                    filled: false,
                   ),
                   onChanged: (v) => personality = v,
                 ),
@@ -213,9 +219,11 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
         title: const Text('Add Friend/Sibling'),
         content: TextField(
           controller: nameController,
+          style: const TextStyle(color: AppColors.textDark),
           decoration: const InputDecoration(
             labelText: 'Name',
             hintText: 'e.g. Alex',
+            filled: false,
           ),
           autofocus: true,
         ),
@@ -239,6 +247,13 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
       ),
     );
   }
+
+  /// Dark ink for dropdowns that sit on a light card or dialog; without it the
+  /// selected value and the menu entries paint white.
+  TextStyle? _fieldItemStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .titleMedium
+      ?.copyWith(color: AppColors.textDark);
 
   String _getEmojiForSpecies(String? species) {
     switch (species) {
@@ -318,10 +333,12 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                       const SizedBox(height: AppSpacing.sm),
                       TextField(
                         controller: _nameController,
+                        style: const TextStyle(color: AppColors.textDark),
                         decoration: const InputDecoration(
                           labelText: 'Character Name',
                           hintText: 'Enter name',
                           prefixIcon: Icon(Icons.person),
+                          filled: false,
                         ),
                       ),
                     ],
@@ -360,8 +377,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               onChanged: (v) {
                                 if (v != null) setState(() => _age = v);
                               },
+                              style: _fieldItemStyle(context),
                               decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.cake),
+                                filled: false,
                               ),
                             ),
                           ],
@@ -391,8 +410,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               onChanged: (v) {
                                 if (v != null) setState(() => _gender = v);
                               },
+                              style: _fieldItemStyle(context),
                               decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.person_outline),
+                                filled: false,
                               ),
                             ),
                           ],
@@ -433,8 +454,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                         onChanged: (v) {
                           if (v != null) setState(() => _role = v);
                         },
+                        style: _fieldItemStyle(context),
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.star),
+                          filled: false,
                         ),
                       ),
                     ],

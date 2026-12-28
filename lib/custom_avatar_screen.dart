@@ -1788,7 +1788,7 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
                     decoration: InputDecoration(
                       hintText: 'e.g. lighter hair, more curly',
                       hintStyle: GoogleFonts.quicksand(
-                          color: Colors.white38, fontSize: 13),
+                          color: Colors.white54, fontSize: 13),
                       filled: true,
                       fillColor: Colors.white.withAlpha(12),
                       contentPadding: const EdgeInsets.symmetric(
@@ -1875,7 +1875,7 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
                 }),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.quicksand(color: Colors.white38),
+                  style: GoogleFonts.quicksand(color: Colors.white54),
                 ),
               ),
             ],

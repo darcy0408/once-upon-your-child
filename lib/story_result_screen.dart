@@ -2586,7 +2586,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             const SizedBox(height: 12),
             const Text(
               'See This Scene Come Alive',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textDark),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -2623,7 +2626,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Premium unlocks:',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.textDark)),
                   const SizedBox(height: 8),
                   for (final f in [
                     '🖼️  Illustrations on every page',
@@ -2633,7 +2638,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                   ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(f, style: const TextStyle(fontSize: 13)),
+                      child: Text(f,
+                          style: const TextStyle(
+                              fontSize: 13, color: AppColors.textDark)),
                     ),
                 ],
               ),
@@ -2677,7 +2684,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             TextButton(
               onPressed: () => Navigator.pop(ctx),
               child: Text('Maybe later',
-                  style: TextStyle(color: Colors.grey[500])),
+                  style: TextStyle(color: Colors.grey[700])),
             ),
           ],
         ),
@@ -3809,7 +3816,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     fontSize: (isSprout ? 13 : 15) * _textScale,
                     fontWeight: FontWeight.w600,
                     color:
-                        _highContrastMode ? Colors.white70 : Colors.grey[600],
+                        _highContrastMode ? Colors.white70 : Colors.grey[700],
                   ),
                 ),
                 SizedBox(height: isSprout ? 4 : 8),
@@ -3863,7 +3870,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     fontSize: 16 * _textScale,
                     fontWeight: FontWeight.w600,
                     color:
-                        _highContrastMode ? Colors.white70 : Colors.grey[600],
+                        _highContrastMode ? Colors.white70 : Colors.grey[700],
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -4505,8 +4512,10 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 const Icon(Icons.text_fields, color: Colors.black54),
                 const SizedBox(width: 16),
                 const Text('Text Size',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textDark)),
                 const Spacer(),
                 IconButton(
                   onPressed: () =>
@@ -4518,7 +4527,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 Text(
                   '${(_textScale * 100).round()}%',
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppColors.textDark),
                 ),
                 IconButton(
                   onPressed: () =>
@@ -4584,7 +4595,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   'No choices recorded for this adventure.',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: TextStyle(fontSize: 16, color: Color(0xFF616161)),
                 ),
               )
             else
@@ -5686,7 +5697,7 @@ class _PostStoryActionBar extends StatelessWidget {
                 child: Text(
                   'Start Fresh',
                   style: TextStyle(
-                    color: Colors.white38,
+                    color: Colors.white70,
                     fontSize: 12,
                     fontFamily: band.uiFontFamily,
                   ),
@@ -6000,8 +6011,11 @@ class _ReportReasonDialogState extends State<_ReportReasonDialog> {
             controller: _controller,
             maxLines: 3,
             autofocus: true,
+            // Typed on the light dialog, not on the theme's band-coloured fill.
+            style: const TextStyle(color: AppColors.textDark),
             decoration: const InputDecoration(
               hintText: 'Optional: add details',
+              filled: false,
               border: OutlineInputBorder(),
             ),
           ),
@@ -6097,6 +6111,10 @@ class _ColoringSettingsDialogState extends State<ColoringSettingsDialog> {
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               initialValue: _selectedTherapeuticFocus,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(color: AppColors.textDark),
               decoration: InputDecoration(
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
@@ -6125,7 +6143,7 @@ class _ColoringSettingsDialogState extends State<ColoringSettingsDialog> {
                   : 'We\'ll weave in themes about $_selectedTherapeuticFocus.',
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.grey.shade600,
+                color: Colors.grey.shade700,
                 fontStyle: FontStyle.italic,
               ),
             ),

@@ -684,7 +684,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     final hintStyle = fieldFontFamily == 'sourceSans3'
         ? GoogleFonts.sourceSans3(color: AppColors.hintOnDark, fontSize: 18)
         : GoogleFonts.fredoka(
-            color: _goldColor.withAlpha(130),
+            color: _goldColor.withAlpha(150),
             fontSize: 20,
             fontWeight: FontWeight.w500);
 
@@ -732,7 +732,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             Text(
               'Your browser will ask for microphone permission',
               style:
-                  GoogleFonts.sourceSans3(color: Colors.white38, fontSize: 11),
+                  GoogleFonts.sourceSans3(color: Colors.white54, fontSize: 11),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -914,7 +914,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               'Older?',
-              style: TextStyle(color: Colors.white38, fontSize: 13),
+              style: TextStyle(color: Colors.white54, fontSize: 13),
             ),
           ),
           const Expanded(child: Divider(color: Colors.white24)),

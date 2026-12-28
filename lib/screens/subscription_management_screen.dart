@@ -15,6 +15,8 @@ import '../services/api_service_manager.dart';
 import '../services/payment/payment_channel.dart';
 import '../premium_upgrade_screen.dart';
 import '../utils/paywall_gate.dart';
+import '../theme/age_band_theme.dart';
+import '../widgets/app_card.dart';
 
 typedef SubscriptionLoader = Future<SubscriptionStatus?> Function(String userId);
 typedef SubscriptionSyncer = Future<void> Function(String userId);
@@ -357,7 +359,9 @@ class _SubscriptionManagementScreenState
     final progressText = limit > 0 ? '$used / $limit ($percent%)' : '$used used';
 
     return Card(
-      child: Padding(
+      color: _band.cardColor,
+      child: CardInk(
+          child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -378,13 +382,18 @@ class _SubscriptionManagementScreenState
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
+  AgeBandThemeData get _band =>
+      Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
+
   Widget _buildUsageSection(UsageStats usage) {
     return Card(
-      child: Padding(
+      color: _band.cardColor,
+      child: CardInk(
+          child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,11 +417,11 @@ class _SubscriptionManagementScreenState
             const SizedBox(height: 12),
             Text(
               'Billing cycle: ${_formatDate(usage.periodStart)} - ${_formatDate(usage.periodEnd)}',
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: _band.onCard.withValues(alpha: 0.8)),
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -423,7 +432,8 @@ class _SubscriptionManagementScreenState
       label: Text(
         tier.displayName,
         style: TextStyle(
-          color: color,
+          // The tier colour (grey, amber) is too faint as text on a light card.
+          color: _band.onCard,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -437,7 +447,7 @@ class _SubscriptionManagementScreenState
       label: Text(
         _friendlyStatus(status),
         style: TextStyle(
-          color: color,
+          color: _band.onCard,
           fontWeight: FontWeight.bold,
         ),
       ),
@@ -479,6 +489,7 @@ class _SubscriptionManagementScreenState
     if (!hasActiveSubscription) return const SizedBox.shrink();
 
     return OutlinedButton.icon(
+      style: OutlinedButton.styleFrom(foregroundColor: _band.onCard),
       onPressed: _openBillingPortal,
       icon: const Icon(Icons.open_in_new, size: 16),
       label: const Text('Manage Billing'),
@@ -489,7 +500,12 @@ class _SubscriptionManagementScreenState
     return OutlinedButton(
       onPressed: _canCancelSubscription ? _showCancelDialog : null,
       style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.red,
+        // Red on the card: deep on light cards, coral on dark ones.
+        foregroundColor: ThemeData.estimateBrightnessForColor(
+                    _band.cardColor) ==
+                Brightness.dark
+            ? const Color(0xFFFF8A80)
+            : const Color(0xFFB71C1C),
       ),
       child: const Text('Cancel Subscription'),
     );
@@ -510,14 +526,14 @@ class _SubscriptionManagementScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline, size: 18, color: Colors.blueGrey[700]),
+          Icon(Icons.info_outline, size: 18, color: _band.onCard),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               'To change or cancel your subscription, open your device Settings '
               '> Subscriptions on the App Store, or the Play Store > Payments & '
               'subscriptions.',
-              style: TextStyle(color: Colors.blueGrey[800]),
+              style: TextStyle(color: _band.onCard),
             ),
           ),
         ],
@@ -577,7 +593,9 @@ class _SubscriptionManagementScreenState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Card(
-              child: Padding(
+              color: _band.cardColor,
+              child: CardInk(
+                  child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -600,7 +618,8 @@ class _SubscriptionManagementScreenState
                       const SizedBox(height: 12),
                       Text(
                         'Renews on ${_formatDate(status!.currentPeriodEnd!)}',
-                        style: TextStyle(color: Colors.grey[600]),
+                        style: TextStyle(
+                            color: _band.onCard.withValues(alpha: 0.8)),
                       ),
                     ],
                     if (status?.cancelAtPeriodEnd ?? false) ...[
@@ -608,7 +627,11 @@ class _SubscriptionManagementScreenState
                       Text(
                         'Cancellation scheduled for period end',
                         style: TextStyle(
-                          color: Colors.orange[700],
+                          color: ThemeData.estimateBrightnessForColor(
+                                      _band.cardColor) ==
+                                  Brightness.dark
+                              ? Colors.orange[300]
+                              : const Color(0xFF8A3B00),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -636,7 +659,7 @@ class _SubscriptionManagementScreenState
                     ],
                   ],
                 ),
-              ),
+              )),
             ),
             if (usage != null) ...[
               const SizedBox(height: 16),
@@ -645,6 +668,7 @@ class _SubscriptionManagementScreenState
             const SizedBox(height: 16),
             Center(
               child: TextButton(
+                style: TextButton.styleFrom(foregroundColor: _band.textOnDark),
                 onPressed: _restorePurchases,
                 child: const Text('Restore Purchases'),
               ),

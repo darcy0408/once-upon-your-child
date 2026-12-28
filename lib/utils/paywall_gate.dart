@@ -108,7 +108,7 @@ class _AskGrownUpDialogState extends State<_AskGrownUpDialog> {
             'Parent: solve to continue',
             style: TextStyle(
               fontFamily: widget.band?.uiFontFamily,
-              color: Colors.white38,
+              color: Colors.white54,
               fontSize: 12,
             ),
           ),
@@ -129,6 +129,8 @@ class _AskGrownUpDialogState extends State<_AskGrownUpDialog> {
             style: const TextStyle(color: Colors.white, fontSize: 20),
             decoration: InputDecoration(
               labelText: 'Answer',
+              labelStyle: const TextStyle(color: AppColors.hintOnDark),
+              floatingLabelStyle: const TextStyle(color: AppColors.hintOnDark),
               hintText: '?',
               hintStyle: const TextStyle(color: AppColors.hintOnDark),
               errorText: _error,

@@ -1607,7 +1607,7 @@ class _BedtimeWizardScreenState extends ConsumerState<BedtimeWizardScreen>
                     child: Text(
                       _statusText,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.3),
+                        color: Colors.white.withValues(alpha: 0.6),
                         fontSize: 14,
                         fontStyle: FontStyle.italic,
                       ),

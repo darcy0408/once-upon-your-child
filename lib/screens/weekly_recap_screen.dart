@@ -17,6 +17,7 @@ import '../providers/subscription_provider.dart';
 import '../services/clinician_handout_pdf_service.dart';
 import '../services/parent_recap_service.dart';
 import '../subscription_screen.dart';
+import '../theme/age_band_theme.dart';
 import '../theme/app_theme.dart';
 import '../utils/paywall_gate.dart';
 import '../widgets/app_card.dart';
@@ -240,7 +241,7 @@ class _WeeklyRecapScreenState extends ConsumerState<WeeklyRecapScreen> {
           style: Theme.of(context)
               .textTheme
               .bodySmall
-              ?.copyWith(color: Colors.grey),
+              ?.copyWith(color: _scaffoldInk(context).withValues(alpha: 0.8)),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: AppSpacing.lg),
@@ -256,11 +257,21 @@ class _WeeklyRecapScreenState extends ConsumerState<WeeklyRecapScreen> {
         style: Theme.of(context)
             .textTheme
             .titleSmall
-            ?.copyWith(fontWeight: FontWeight.w700),
+            ?.copyWith(
+                fontWeight: FontWeight.w700, color: _scaffoldInk(context)),
       ),
     );
   }
 }
+
+/// Ink for text on an [AppCard].
+Color _cardInk(BuildContext context) =>
+    (Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme).onCard;
+
+/// Ink for text sitting directly on the dark scaffold.
+Color _scaffoldInk(BuildContext context) =>
+    (Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme)
+        .textOnDark;
 
 class _StatCard extends StatelessWidget {
   final int count;
@@ -280,9 +291,15 @@ class _StatCard extends StatelessWidget {
                   style: Theme.of(context)
                       .textTheme
                       .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: _cardInk(context))),
               const SizedBox(height: 2),
-              Text(label, style: Theme.of(context).textTheme.bodySmall),
+              Text(label,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodySmall
+                      ?.copyWith(color: _cardInk(context))),
             ],
           ),
         ),
@@ -305,7 +322,7 @@ class _EmptySection extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .bodySmall
-            ?.copyWith(color: Colors.grey),
+            ?.copyWith(color: _cardInk(context).withValues(alpha: 0.8)),
       ),
     );
   }
