@@ -47,7 +47,11 @@ jobs:
       - name: Audit dependencies for known CVEs
         run: |
           pip install pip-audit
-          pip-audit --requirement backend/requirements.txt --skip-editable
+          # CVE-2026-137940 (pillow 13.0.0, ImageMath division/modulo): no fixed
+          # release existed on 2026-12-27 and the backend never calls ImageMath.
+          # Remove this exclusion and bump the pillow pin once a fix ships.
+          pip-audit --requirement backend/requirements.txt --skip-editable \
+            --ignore-vuln CVE-2026-137940
 
       - name: Set environment variables
         run: |
