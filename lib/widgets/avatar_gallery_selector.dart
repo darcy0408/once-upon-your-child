@@ -1,3 +1,4 @@
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/generated_avatar.dart';
@@ -453,9 +454,9 @@ class _AvatarGallerySelectorState extends State<AvatarGallerySelector> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.amber[50],
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.amber[200]!),
+                border: Border.all(color: AppColors.gold),
               ),
               child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

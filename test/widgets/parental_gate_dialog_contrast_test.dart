@@ -10,7 +10,7 @@ import 'package:story_weaver_app/widgets/parental_gate_dialog.dart';
 /// the "a × b =" label and the "Answer" label near-white on a light card on a
 /// real phone. Rendered under all six band themes it did so in every one.
 ///
-/// The dialog now owns an explicit colour pair (band card + band ink) and
+/// The dialog now owns an explicit colour pair (band dark surface + its ink) and
 /// nothing inherits. This test reads the colours the widgets actually carry
 /// and computes the WCAG ratio, so the regression can't come back as an
 /// inherited `null` colour that happens to resolve to white.
@@ -92,7 +92,7 @@ void main() {
       final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
       final card = dialog.backgroundColor;
       expect(card, isNotNull, reason: 'dialog must paint its own card colour');
-      expect(card, entry.value.cardColor);
+      expect(card, entry.value.darkSurface);
 
       // Every piece of copy carries an explicit colour that clears AA on
       // that card. A null colour would inherit — that was the bug.
@@ -146,12 +146,12 @@ void main() {
 
   testWidgets('the band ink/card pairs the dialog relies on all clear AA',
       (tester) async {
-    // The dialog's contract is "onCard on cardColor"; pin that the six band
+    // The dialog's contract is "darkInk on darkSurface"; pin that the six band
     // pairs honour it, since the dialog now has no other source of contrast.
     for (final entry in _bands.entries) {
-      expect(_contrast(entry.value.onCard, entry.value.cardColor),
+      expect(_contrast(entry.value.darkInk, entry.value.darkSurface),
           greaterThanOrEqualTo(aa),
-          reason: '${entry.key} onCard/cardColor');
+          reason: '${entry.key} darkInk/darkSurface');
     }
   });
 }

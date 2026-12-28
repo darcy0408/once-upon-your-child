@@ -79,18 +79,13 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
     // it: Material 3 paints the dialog on a light container it derives from
     // the seed (not the band surface), and every piece of copy that inherited
     // its colour came out white. Fix: the dialog owns one contrast-audited
-    // pair — the band's card colour and its ink (onCard, >= 4.5:1 by
-    // contract) — and nothing inherits. The error line gets its own red,
+    // pair — the band's dark surface and its ink — and nothing inherits. The error line gets its own red,
     // chosen for the card: the theme's error red is ~3.3:1 on both.
     final band = Theme.of(context).extension<AgeBandThemeData>() ??
         explorerTheme;
-    final ink = band.onCard;
-    final card = band.cardColor;
-    final cardIsDark = ThemeData.estimateBrightnessForColor(card) ==
-        Brightness.dark;
-    final errorInk = cardIsDark
-        ? const Color(0xFFFF8A80) // light coral on the mature bands' dark cards
-        : const Color(0xFFB71C1C); // deep red on the young bands' light cards
+    final ink = band.darkInk;
+    final card = band.darkSurface;
+    const errorInk = Color(0xFFFF8A80); // light coral on the dark surface
 
     return AlertDialog(
       backgroundColor: card,
@@ -139,9 +134,7 @@ class _ParentalGateDialogState extends State<ParentalGateDialog> {
                     labelText: 'Answer',
                     labelStyle: TextStyle(color: ink),
                     floatingLabelStyle: TextStyle(color: ink),
-                    // The theme fills inputs with the band surface, which is
-                    // dark on the mature bands and light on the young ones;
-                    // on this card a faint wash of the ink reads on both.
+                    // A faint wash of the ink, to lift the field off the card.
                     filled: true,
                     fillColor: ink.withAlpha(18),
                     errorStyle: TextStyle(color: errorInk),

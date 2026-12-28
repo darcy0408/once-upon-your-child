@@ -52,17 +52,16 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
             end: Alignment.bottomCenter,
             colors: [
               Colors.deepPurple,
-              Colors.deepPurple.shade300,
-              Colors.white,
+              Colors.deepPurple.shade700,
+              AppColors.gradientStart,
             ],
             stops: const [0.0, 0.3, 0.3],
           ),
         ),
         child: SingleChildScrollView(
-          // Everything below the header sits on white, and uncoloured text
-          // paints white: default to dark ink. The header sets its own white.
+          // Uncoloured text below the header takes the soft on-dark ink.
           child: DefaultTextStyle.merge(
-              style: const TextStyle(color: AppColors.textDark),
+              style: const TextStyle(color: AppColors.lilacOnDark),
               child: Column(
             children: [
               // Header section
@@ -121,7 +120,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade200,
+                  color: AppColors.deepSurface,
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Row(
@@ -183,7 +182,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                         'Cancel anytime • Safe & Secure',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Color(0xFF616161),
+                          color: AppColors.lilacOnDark,
                         ),
                       ),
                     ],
@@ -216,7 +215,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.bold,
-            color: isSelected ? Colors.white : Colors.grey.shade700,
+            color: isSelected ? Colors.white : AppColors.lilacOnDark,
           ),
           textAlign: TextAlign.center,
         ),
@@ -228,10 +227,8 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
     final isSelected = _selectedTier == pricing.tier;
     final price = _isYearly ? pricing.yearlyPrice : pricing.monthlyPrice;
     final perMonth = _isYearly ? price / 12 : price;
-    // Amber text and icons on white are unreadable.
-    final tierInk = pricing.tier.color == Colors.amber
-        ? const Color(0xFF8A5A00)
-        : pricing.tier.color;
+    // Tier colours are too dim for text and icons on the dark card.
+    const tierInk = AppColors.gold;
 
     return GestureDetector(
       onTap: () {
@@ -242,10 +239,12 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.deepSurface,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected ? pricing.tier.color : Colors.grey.shade300,
+            color: isSelected
+                ? AppColors.gold
+                : AppColors.lilacOnDark.withValues(alpha: 0.4),
             width: isSelected ? 3 : 1,
           ),
           boxShadow: isSelected
@@ -290,7 +289,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                                 'Save \$${pricing.yearlySavings.toStringAsFixed(2)}/year',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.green.shade800,
+                                  color: Colors.greenAccent,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -311,7 +310,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                             '/month',
                             style: TextStyle(
                               fontSize: 14,
-                              color: Color(0xFF616161),
+                              color: AppColors.lilacOnDark,
                             ),
                           ),
                         ],
@@ -384,7 +383,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -438,10 +437,10 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.deepPurple.shade100,
+              color: AppColors.gold.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: Icon(icon, color: Colors.deepPurple, size: 24),
+            child: Icon(icon, color: AppColors.gold, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -460,7 +459,7 @@ class _PremiumUpgradeScreenState extends State<PremiumUpgradeScreen> {
                   description,
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.grey.shade700,
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
               ],

@@ -18,13 +18,12 @@ class SubscriptionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choose Your Plan'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.green.shade800,
-        // The theme's title ink is for dark app bars; this one is white.
-        titleTextStyle: TextStyle(
+        backgroundColor: band.darkSurface,
+        foregroundColor: AppColors.gold,
+        titleTextStyle: const TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          color: Colors.green.shade800,
+          color: AppColors.gold,
         ),
         elevation: 0,
       ),

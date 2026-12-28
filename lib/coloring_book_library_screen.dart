@@ -387,7 +387,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey.shade200,
+                        color: AppColors.deepSurface,
                         child: const Icon(Icons.error,
                             size: 40, color: Colors.red),
                       );

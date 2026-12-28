@@ -346,20 +346,14 @@ class _NewChronicleDialogState extends State<_NewChronicleDialog> {
         children: [
           TextField(
             controller: _titleController,
-            style: const TextStyle(color: AppColors.textDark),
             decoration:
-                const InputDecoration(labelText: 'Title', filled: false),
+                const InputDecoration(labelText: 'Title'),
             maxLength: 60,
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _genre,
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(color: AppColors.textDark),
-            decoration:
-                const InputDecoration(labelText: 'Genre', filled: false),
+            decoration: const InputDecoration(labelText: 'Genre'),
             items: _genres
                 .map((g) =>
                     DropdownMenuItem(value: g, child: Text(g)))

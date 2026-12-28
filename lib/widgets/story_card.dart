@@ -170,13 +170,13 @@ class StoryCard extends ConsumerWidget {
                           margin: const EdgeInsets.only(right: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
-                            color: Colors.purple.shade50,
+                            color: AppColors.deepSurface,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.purple.shade100),
+                            border: Border.all(color: AppColors.gold),
                           ),
                           child: const Text(
                             'Interactive',
-                            style: TextStyle(fontSize: 10, color: Colors.purple),
+                            style: TextStyle(fontSize: 10, color: AppColors.lilacOnDark),
                           ),
                         ),
                       // More Options
@@ -275,7 +275,7 @@ class _ThemeBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -288,14 +288,14 @@ class _ThemeBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(_getThemeIcon(theme), size: 14, color: AppColors.primary),
+          Icon(_getThemeIcon(theme), size: 14, color: AppColors.gold),
           const SizedBox(width: 4),
           Text(
             theme,
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,
-              color: Colors.black87,
+              color: AppColors.lilacOnDark,
             ),
           ),
         ],

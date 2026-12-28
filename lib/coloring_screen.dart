@@ -1,6 +1,7 @@
 // lib/coloring_screen.dart
 
 import 'package:flutter/material.dart';
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'coloring_book_service.dart';
@@ -191,7 +192,7 @@ class _ColoringScreenState extends State<ColoringScreen> {
           // Color palette
           Container(
             height: 80,
-            color: Colors.grey.shade200,
+            color: AppColors.deepSurface,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
@@ -214,7 +215,9 @@ class _ColoringScreenState extends State<ColoringScreen> {
                       color: color,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: isSelected ? Colors.black : Colors.grey.shade400,
+                        color: isSelected
+                                  ? AppColors.gold
+                                  : AppColors.lilacOnDark.withValues(alpha: 0.5),
                         width: isSelected ? 4 : 2,
                       ),
                       boxShadow: isSelected
@@ -236,13 +239,13 @@ class _ColoringScreenState extends State<ColoringScreen> {
           // Brush size picker
           Container(
             height: 52,
-            color: Colors.grey.shade100,
+            color: AppColors.deepSurface,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text('Brush:',
                     style:
-                        TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+                        const TextStyle(fontSize: 12, color: AppColors.lilacOnDark)),
                 const SizedBox(width: 8),
                 ...[
                   {
@@ -270,18 +273,19 @@ class _ColoringScreenState extends State<ColoringScreen> {
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? Colors.purple.shade100
+                            ? AppColors.gold.withValues(alpha: 0.2)
                             : Colors.transparent,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color:
-                              isSelected ? Colors.purple : Colors.grey.shade300,
+                          color: isSelected
+                              ? AppColors.gold
+                              : AppColors.lilacOnDark.withValues(alpha: 0.4),
                           width: isSelected ? 2 : 1,
                         ),
                       ),
                       child: Text(opt['label'] as String,
                           style: TextStyle(
-                              color: Colors.grey.shade800,
+                              color: AppColors.lilacOnDark,
                               fontSize: opt['fontSize'] as double)),
                     ),
                   );
@@ -384,15 +388,15 @@ class _ColoringScreenState extends State<ColoringScreen> {
           // Instructions
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.blue.shade50,
+            color: AppColors.deepSurface,
             child: Row(
               children: [
-                const Icon(Icons.touch_app, color: Colors.blue),
+                const Icon(Icons.touch_app, color: AppColors.gold),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Tap a color above, then draw with your finger to color!',
-                    style: TextStyle(fontSize: 14, color: Colors.grey.shade800),
+                    style: const TextStyle(fontSize: 14, color: AppColors.lilacOnDark),
                   ),
                 ),
               ],

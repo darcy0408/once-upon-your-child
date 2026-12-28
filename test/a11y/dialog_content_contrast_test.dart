@@ -1,6 +1,5 @@
-// The app theme gives AlertDialog content a dark ink, for the light default
-// dialog. A dialog that paints its own dark background must therefore colour
-// its content itself. These pump real dialogs and measure what they resolve to.
+// Dialogs and bottom sheets open on a dark surface with light ink, in every
+// band. These pump real ones and measure what they resolve to.
 
 import 'dart:math' as math;
 
@@ -27,10 +26,26 @@ Color _dialogBackground(WidgetTester tester) => tester
         .first)
     .color!;
 
+/// Every `Text` under [scope] must reach AA on [background].
+void _expectReadable(WidgetTester tester, Finder scope, Color background) {
+  final texts = find.descendant(
+      of: scope, matching: find.byType(Text), matchRoot: true);
+  expect(texts, findsWidgets);
+  for (var i = 0; i < texts.evaluate().length; i++) {
+    final text = texts.at(i);
+    expect(
+      _contrast(_effectiveColor(tester, text), background),
+      greaterThanOrEqualTo(4.5),
+      reason: '"${tester.widget<Text>(text).data}" on $background',
+    );
+  }
+}
+
 Color _effectiveColor(WidgetTester tester, Finder text) {
   final widget = tester.widget<Text>(text);
   final inherited = DefaultTextStyle.of(tester.element(text)).style;
-  return inherited.merge(widget.style).color!;
+  // Text with no colour anywhere up the tree is painted white by the engine.
+  return inherited.merge(widget.style).color ?? const Color(0xFFFFFFFF);
 }
 
 Future<void> _open(
@@ -107,11 +122,75 @@ void main() {
       expect(tester.widget<Text>(text).style?.color, isNull);
 
       final background = _dialogBackground(tester);
-      expect(background.computeLuminance(), greaterThan(0.5));
+      expect(background.computeLuminance(), lessThan(0.1));
       expect(
         _contrast(_effectiveColor(tester, text), background),
         greaterThanOrEqualTo(4.5),
       );
     });
   }
+
+  final allBands = <AgeBandThemeData>[
+    for (final band in AgeBand.values)
+      for (final flavor in PaletteFlavor.values)
+        themeForBand(band, flavor: flavor),
+  ];
+
+  testWidgets('dialog title, text and buttons are readable in every palette',
+      (tester) async {
+    for (final band in allBands) {
+      await tester.pumpWidget(const SizedBox());
+      await _open(
+        tester,
+        band,
+        (context) => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Title'),
+            content: const Text('Body'),
+            actions: [
+              TextButton(onPressed: () {}, child: const Text('Cancel')),
+              OutlinedButton(onPressed: () {}, child: const Text('Other')),
+            ],
+          ),
+        ),
+      );
+
+      final background = _dialogBackground(tester);
+      expect(background.computeLuminance(), lessThan(0.1));
+      _expectReadable(tester, find.byType(AlertDialog), background);
+    }
+  });
+
+  testWidgets('bottom sheets are dark and readable in every palette',
+      (tester) async {
+    for (final band in allBands) {
+      await tester.pumpWidget(const SizedBox());
+      await _open(
+        tester,
+        band,
+        (context) => showModalBottomSheet<void>(
+          context: context,
+          builder: (context) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Plain text'),
+              const ListTile(title: Text('Row'), subtitle: Text('Detail')),
+              TextButton(onPressed: () {}, child: const Text('Close')),
+            ],
+          ),
+        ),
+      );
+
+      final background = tester
+          .widget<Material>(find
+              .descendant(
+                  of: find.byType(BottomSheet),
+                  matching: find.byType(Material))
+              .first)
+          .color!;
+      expect(background.computeLuminance(), lessThan(0.1));
+      _expectReadable(tester, find.byType(BottomSheet), background);
+    }
+  });
 }

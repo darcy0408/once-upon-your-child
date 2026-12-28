@@ -1,3 +1,4 @@
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'dart:io';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -76,19 +77,19 @@ BorderRadius.circular(16)),
               Text(
                 error.toString(),
                 style:
-                    const TextStyle(fontSize: 12, color: Color(0xFF616161)),
+                    const TextStyle(fontSize: 12, color: AppColors.lilacOnDark),
               ),
               const SizedBox(height: 16),
             ],
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.blue[50],
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 _getSuggestedAction(),
-                style: TextStyle(fontSize: 14, color: Colors.blue[900]),
+                style: const TextStyle(fontSize: 14, color: AppColors.lilacOnDark),
               ),
             ),
           ],

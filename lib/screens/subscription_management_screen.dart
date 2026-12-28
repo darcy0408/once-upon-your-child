@@ -287,7 +287,7 @@ class _SubscriptionManagementScreenState
             },
             child: const Text(
               'Cancel Subscription',
-              style: TextStyle(color: Colors.red),
+              style: TextStyle(color: Colors.redAccent),
             ),
           ),
         ],
@@ -376,7 +376,7 @@ class _SubscriptionManagementScreenState
             const SizedBox(height: 8),
             LinearProgressIndicator(
               value: clamped,
-              backgroundColor: Colors.grey[300],
+              backgroundColor: _band.onCard.withValues(alpha: 0.2),
               valueColor: AlwaysStoppedAnimation<Color>(
                 clamped >= 0.9 ? Colors.red : Colors.blue,
               ),

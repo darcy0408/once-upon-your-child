@@ -1,5 +1,6 @@
 // lib/paywall_dialog.dart
 
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'services/subscription_service.dart';
 import 'premium_upgrade_screen.dart';
@@ -264,11 +265,9 @@ class PaywallDialog {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.amber.shade50, Colors.orange.shade50],
-                ),
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.shade200),
+                border: Border.all(color: AppColors.gold),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

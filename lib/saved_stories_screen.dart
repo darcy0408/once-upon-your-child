@@ -359,7 +359,7 @@ class SavedStoriesScreen extends ConsumerWidget {
             child: const Text('Keep it'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete'),
           ),

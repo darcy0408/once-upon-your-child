@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:story_weaver_app/theme/age_band_theme.dart';
 import 'package:story_weaver_app/theme/app_theme.dart';
 
 /// Which side of a [StoryBookPage] carries the book binding.
@@ -214,7 +215,17 @@ class StoryBookPage extends StatelessWidget {
               // Main content.
               Padding(
                 padding: contentPadding ?? defaultPadding,
-                child: child,
+                // A light leaf keeps the light-surface component colours.
+                child: Theme(
+                  data: backgroundColor.computeLuminance() > 0.4
+                      ? AppTheme.onLightSurface(
+                          Theme.of(context),
+                          Theme.of(context).extension<AgeBandThemeData>() ??
+                              explorerTheme,
+                        )
+                      : Theme.of(context),
+                  child: child,
+                ),
               ),
 
               // Second pass paper texture for warmth.

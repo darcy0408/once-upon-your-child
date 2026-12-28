@@ -68,8 +68,9 @@ class CardInk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final band = Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
-    return DefaultTextStyle.merge(
+    final theme = Theme.of(context);
+    final band = theme.extension<AgeBandThemeData>() ?? explorerTheme;
+    final Widget inked = DefaultTextStyle.merge(
       style: TextStyle(color: band.onCard),
       // ListTile does NOT read the DefaultTextStyle above it: it resolves its
       // title/subtitle from ListTileTheme, falling back to the global
@@ -96,6 +97,11 @@ class CardInk extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (band.hasDarkCard) return inked;
+    return Theme(
+      data: AppTheme.onLightSurface(theme, band),
+      child: inked,
     );
   }
 }

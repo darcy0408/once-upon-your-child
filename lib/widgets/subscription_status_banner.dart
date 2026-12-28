@@ -39,7 +39,7 @@ class SubscriptionStatusBanner extends StatelessWidget {
 
   Widget _buildPlaceholder(BuildContext context) {
     return Card(
-      color: Colors.grey.shade100,
+      color: AppColors.deepSurface,
       child: const Padding(
         padding: EdgeInsets.all(16),
         child: Row(
@@ -47,7 +47,7 @@ class SubscriptionStatusBanner extends StatelessWidget {
             CircularProgressIndicator(strokeWidth: 2),
             SizedBox(width: 12),
             Text('Syncing subscription status...',
-                style: TextStyle(color: AppColors.textDark)),
+                style: TextStyle(color: AppColors.lilacOnDark)),
           ],
         ),
       ),

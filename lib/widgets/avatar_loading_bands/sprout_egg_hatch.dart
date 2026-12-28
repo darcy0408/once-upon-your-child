@@ -1,3 +1,4 @@
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -270,7 +271,7 @@ class _SproutEggHatchState extends State<SproutEggHatch>
     final hint = Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(

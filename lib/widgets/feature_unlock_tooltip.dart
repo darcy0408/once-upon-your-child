@@ -1,3 +1,4 @@
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import '../services/feature_unlock_service.dart';
 
@@ -254,7 +255,7 @@ class FeatureLockOverlay extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(2),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.deepSurface,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -266,7 +267,7 @@ class FeatureLockOverlay extends StatelessWidget {
               ),
               child: Icon(
                 Icons.lock,
-                color: Theme.of(context).primaryColor,
+                color: AppColors.gold,
                 size: iconSize,
               ),
             ),

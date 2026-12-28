@@ -1029,7 +1029,14 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
                                 ],
                               ),
                               clipBehavior: Clip.antiAlias,
-                              child: Column(
+                              child: Theme(
+                                data: AppTheme.onLightSurface(
+                                  Theme.of(context),
+                                  Theme.of(context)
+                                          .extension<AgeBandThemeData>() ??
+                                      explorerTheme,
+                                ),
+                                child: Column(
                                 children: [
                                   // Controls Header
                                   Container(
@@ -1232,6 +1239,7 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
                                   ),
                                 ],
                               ),
+                              ),
                             ),
                           ),
                         ],
@@ -1368,7 +1376,7 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
               ? AppGradients.purpleGlow 
               : null,
             color: !isPrimary && isEnabled 
-              ? Colors.white 
+              ? AppColors.deepSurface 
               : (isEnabled ? null : Colors.grey.withValues(alpha: 0.1)),
             shape: BoxShape.circle,
             border: Border.all(
@@ -1400,7 +1408,7 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
                   icon,
                   color: isPrimary && isEnabled 
                     ? Colors.white 
-                    : (isEnabled ? AppColors.primary : Colors.grey.withValues(alpha: 0.5)),
+                    : (isEnabled ? AppColors.gold : Colors.grey.withValues(alpha: 0.5)),
                   size: size * 0.6,
                 ),
               ),

@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:story_weaver_app/theme/app_theme.dart';
 
 import '../services/per_page_illustration_prefetcher.dart';
 import 'ai_generated_badge.dart';
@@ -114,15 +115,12 @@ class _IllustrationUpsellCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Lavender matches the existing premium-hook convention used in
-    // story_result_screen.dart::_showIllustrationUnlockSheet (0xFF7E57C2).
-    const lavender = Color(0xFF7E57C2);
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: Material(
-          color: const Color(0xFFF3EEFB),
+          color: AppColors.deepSurface,
           child: InkWell(
             onTap: onTap,
             child: Stack(
@@ -166,7 +164,7 @@ class _IllustrationUpsellCard extends StatelessWidget {
                             vertical: 9,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.96),
+                            color: AppColors.deepSurface,
                             borderRadius: BorderRadius.circular(999),
                             boxShadow: [
                               BoxShadow(
@@ -181,7 +179,7 @@ class _IllustrationUpsellCard extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w800,
-                              color: lavender,
+                              color: AppColors.gold,
                             ),
                             textAlign: TextAlign.center,
                           ),
@@ -374,13 +372,13 @@ class _IllustrationSkeletonState extends State<_IllustrationSkeleton>
                   end: Alignment.bottomRight,
                   colors: [
                     Color.lerp(
-                      const Color(0xFFE6E0F8),
-                      const Color(0xFFD6CBF0),
+                      AppColors.deepSurface,
+                      const Color(0xFF3A2363),
                       t,
                     )!,
                     Color.lerp(
-                      const Color(0xFFD6CBF0),
-                      const Color(0xFFEFE7FF),
+                      const Color(0xFF3A2363),
+                      AppColors.gradientMid,
                       t,
                     )!,
                   ],

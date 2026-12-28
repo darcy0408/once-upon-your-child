@@ -271,7 +271,7 @@ class _CharacterLibraryScreenState extends State<CharacterLibraryScreen> {
                                           .textTheme
                                           .headlineMedium
                                           ?.copyWith(
-                                            color: AppColors.textDark,
+                                            color: AppColors.lilacOnDark,
                                             fontWeight: FontWeight.bold,
                                           ),
                                     ),
@@ -282,7 +282,7 @@ class _CharacterLibraryScreenState extends State<CharacterLibraryScreen> {
                                           .textTheme
                                           .bodyLarge
                                           ?.copyWith(
-                                            color: AppColors.textDark
+                                            color: AppColors.lilacOnDark
                                                 .withAlpha(179),
                                           ),
                                       textAlign: TextAlign.center,
@@ -432,14 +432,14 @@ class _BackendStatusBanner extends StatelessWidget {
                   statusText,
                   style: const TextStyle(
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
                 Text(
                   subtitle,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: AppColors.textDark,
+                    color: AppColors.lilacOnDark,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -478,7 +478,7 @@ class _CharacterCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
           color: AppColors.primary.withAlpha(128),
@@ -644,14 +644,14 @@ class _CharacterCard extends StatelessWidget {
                     IconButton(
                       onPressed: onEdit,
                       icon: const Icon(Icons.edit_outlined),
-                      color: AppColors.primary,
+                      color: AppColors.gold,
                       tooltip: 'Edit',
                       iconSize: 20,
                     ),
                     IconButton(
                       onPressed: onDelete,
                       icon: const Icon(Icons.delete_outline),
-                      color: AppColors.error,
+                      color: Colors.redAccent,
                       tooltip: 'Delete',
                       iconSize: 20,
                     ),
@@ -724,7 +724,7 @@ class _DetailRow extends StatelessWidget {
         Icon(
           icon,
           size: 14,
-          color: AppColors.primary,
+          color: AppColors.gold,
         ),
         const SizedBox(width: 4),
         Expanded(
@@ -732,7 +732,7 @@ class _DetailRow extends StatelessWidget {
             label,
             style: const TextStyle(
               fontSize: 11,
-              color: AppColors.textDark,
+              color: AppColors.lilacOnDark,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
