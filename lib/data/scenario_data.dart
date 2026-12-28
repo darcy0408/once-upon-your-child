@@ -234,11 +234,26 @@ class ScenarioCard {
     }
   }
 
+  /// Scenario ids with art in `assets/images/scenarios/explorer/` (mirrors
+  /// the featured tiles in hero_creator_scene_page.dart).
+  static const Set<String> _explorerTileArtIds = {
+    'vanishing_colors',
+    'crystal_cavern',
+    'volcano_dragons',
+    'big_feelings_quest',
+  };
+
   /// Get the illustration path appropriate for the given age.
   /// Sprout (≤5): dedicated tile image. Explorer (6-8): youngBandSceneId art.
   /// Adventurer+ (≥9): olderBandSceneId art. Falls back to illustration.
   String illustrationForAge(int age) {
     if (age <= 5 && sproutIllustration != null) return sproutIllustration!;
+    // Explorer (6-8): the four worlds on the "Where to adventure?" page have
+    // their own tile art. Show that same picture on the review step, so a
+    // child who tapped the crystal cave does not see an underwater turtle.
+    if (age >= 6 && age <= 8 && _explorerTileArtIds.contains(id)) {
+      return 'assets/images/scenarios/explorer/$id.webp';
+    }
     if (age <= 8 && youngBandSceneId != null) {
       return AgeBandAssetResolver.scenePath(AgeBand.explorer, youngBandSceneId!);
     }

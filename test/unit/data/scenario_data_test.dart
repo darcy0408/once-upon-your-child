@@ -105,6 +105,26 @@ void main() {
       expect(scenario.title, 'The Doorway Between Seasons');
     });
 
+    test('Explorer review picture matches the tile the child tapped', () {
+      for (final id in [
+        'vanishing_colors',
+        'crystal_cavern',
+        'volcano_dragons',
+        'big_feelings_quest',
+      ]) {
+        final scenario = ScenarioData.getById(id)!;
+        for (final age in [6, 7, 8]) {
+          expect(scenario.illustrationForAge(age),
+              'assets/images/scenarios/explorer/$id.webp');
+        }
+        // Sprout and Adventurer are unaffected.
+        expect(scenario.illustrationForAge(4),
+            isNot(contains('scenarios/explorer/')));
+        expect(scenario.illustrationForAge(9),
+            isNot(contains('scenarios/explorer/')));
+      }
+    });
+
     test('getById returns null for invalid id', () {
       expect(ScenarioData.getById('non_existent'), isNull);
     });
