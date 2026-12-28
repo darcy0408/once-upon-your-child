@@ -49,7 +49,10 @@ class _ImagineItHeroCardState extends State<ImagineItHeroCard>
     // imagine_it_btn art — the old pale watercolor read washed out next to
     // the other tiles). (Resolver mirrors sceneAsset() in
     // hero_creator_scene_page.dart.)
+    // Explorer (6-8) serves the same child-and-owl idea redrawn in that
+    // band's storybook look; Sprout keeps the shared original.
     final sceneArtDir = switch (band.band) {
+      AgeBand.explorer => 'explorer',
       AgeBand.adventurer => 'adventurer',
       AgeBand.creator => 'creator',
       AgeBand.adolescent => 'adolescent',

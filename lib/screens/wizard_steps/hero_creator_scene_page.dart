@@ -107,10 +107,13 @@ class HeroScenePage extends StatelessWidget {
     // It card. Each band from Adventurer up gets its own age-tuned art set
     // (Adventurer cinematic magical-realism; Creator clean editorial; teen
     // cinematic-teal; Adult refined minimal/amber), textless and never babyish.
-    // Sprout/Explorer keep the original shared art. The same image backs the
+    // Explorer (6-8) has its own set too, redrawn in the companions' soft
+    // storybook look so the band's art reads as one world. Sprout keeps the
+    // original shared art. The same image backs the
     // normal + pressed state — the press feedback is the scale/dim animation in
     // SceneImageButton, not a separate asset.
     final String? sceneArtDir = switch (band.band) {
+      AgeBand.explorer => 'explorer',
       AgeBand.adventurer => 'adventurer',
       AgeBand.creator => 'creator',
       AgeBand.adolescent => 'adolescent',

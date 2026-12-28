@@ -163,6 +163,7 @@ flutter:
     - assets/images/scenes/explorer/
     - assets/images/scenes/adventurer/
     - assets/images/scenarios/
+    - assets/images/scenarios/explorer/
     - assets/images/scenarios/adventurer/
     - assets/images/scenarios/creator/
     - assets/images/scenarios/adolescent/
