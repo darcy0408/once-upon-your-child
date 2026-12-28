@@ -766,8 +766,10 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
             Text(
               widget.status,
               textAlign: TextAlign.center,
+              // White, not the brand purple: this sits on the view's own
+              // dark purple card, where purple text was close to unreadable.
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: AppColors.primary,
+                    color: Colors.white,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Quicksand',
                   ),
