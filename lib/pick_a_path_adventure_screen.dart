@@ -1272,6 +1272,10 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
     );
   }
 
+  /// Ink of the app theme's card, which is what [AppCard] paints.
+  Color get _cardInk =>
+      (Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme).onCard;
+
   Widget _buildInventorySection() {
     return AppCard(
       child: Column(
@@ -1291,6 +1295,8 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                       : 'My Backpack (${_inventory.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
+                        // This context is above the card, so name its ink.
+                        color: _cardInk,
                       ),
                 ),
                 const Spacer(),
@@ -1340,6 +1346,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   _isMature ? 'Story Thread' : 'Adventure Map',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
+                        color: _cardInk,
                       ),
                 ),
                 const Spacer(),

@@ -216,7 +216,14 @@ class AppTheme {
       outline: ink.withValues(alpha: 0.6),
       outlineVariant: ink.withValues(alpha: 0.25),
     );
-    final textTheme = band.buildUITextTheme(base.textTheme);
+    // Every surface the theme paints is dark, so the default ink is the
+    // band's on-dark ink. Without this, text with no explicit colour (typed
+    // text in fields, dropdown values, picker labels, plain Text in sheets)
+    // rendered near-black on the dark surfaces. Light surfaces opt back into
+    // dark ink through [onLightSurface].
+    final textTheme = band
+        .buildUITextTheme(base.textTheme)
+        .apply(bodyColor: ink, displayColor: ink);
     WidgetStateProperty<Color?> whenSelected(Color color) =>
         WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected) &&
@@ -365,6 +372,10 @@ class AppTheme {
     );
     return theme.copyWith(
       colorScheme: scheme,
+      textTheme: theme.textTheme.apply(
+        bodyColor: Colors.black87,
+        displayColor: Colors.black87,
+      ),
       iconTheme: const IconThemeData(color: Colors.black87),
       dividerTheme: const DividerThemeData(),
       sliderTheme: const SliderThemeData(),

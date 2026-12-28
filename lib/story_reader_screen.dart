@@ -1036,6 +1036,10 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
                                           .extension<AgeBandThemeData>() ??
                                       explorerTheme,
                                 ),
+                                // Theme alone does not reset the inherited
+                                // on-dark text ink.
+                                child: DefaultTextStyle.merge(
+                                style: const TextStyle(color: Colors.black87),
                                 child: Column(
                                 children: [
                                   // Controls Header
@@ -1238,6 +1242,7 @@ class _StoryReaderScreenState extends ConsumerState<StoryReaderScreen> with Sing
                                     ),
                                   ),
                                 ],
+                              ),
                               ),
                               ),
                             ),

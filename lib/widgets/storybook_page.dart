@@ -224,7 +224,16 @@ class StoryBookPage extends StatelessWidget {
                               explorerTheme,
                         )
                       : Theme.of(context),
-                  child: child,
+                  // Theme alone does not reset the inherited text ink, which
+                  // is the app's light on-dark colour.
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      color: backgroundColor.computeLuminance() > 0.4
+                          ? Colors.black87
+                          : null,
+                    ),
+                    child: child,
+                  ),
                 ),
               ),
 

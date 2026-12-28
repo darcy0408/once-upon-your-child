@@ -75,12 +75,14 @@ class PaywallDialog {
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: Colors.black87,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
-                  const Text('Get unlimited stories every day!'),
+                  const Text('Get unlimited stories every day!',
+                      style: TextStyle(color: Colors.black87)),
                 ],
               ),
             ),
@@ -182,7 +184,8 @@ class PaywallDialog {
                   const Expanded(
                     child: Text(
                       'Unlock with Premium or Family plan',
-                      style: TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.black87),
                     ),
                   ),
                 ],
