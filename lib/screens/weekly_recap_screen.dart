@@ -124,7 +124,12 @@ class _WeeklyRecapScreenState extends ConsumerState<WeeklyRecapScreen> {
       children: [
         Text(
           '${_fmtDate(recap.weekStart)} – ${_fmtDate(recap.weekEnd)}',
-          style: Theme.of(context).textTheme.titleMedium,
+          // titleMedium carries dark ink; this sits on the dark scaffold.
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                color: (Theme.of(context).extension<AgeBandThemeData>() ??
+                        explorerTheme)
+                    .quietOnDark,
+              ),
         ),
         const SizedBox(height: AppSpacing.md),
         Row(

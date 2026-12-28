@@ -35,11 +35,14 @@ class SubscriptionScreen extends StatelessWidget {
           children: [
             const SubscriptionStatusBanner(),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Upgrade Your Story Experience',
+              // Sits on the dark scaffold; with no colour it rendered
+              // near-black on dark purple (seen at 360x740).
               style: TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
+                color: band.quietOnDark,
               ),
               textAlign: TextAlign.center,
             ),
