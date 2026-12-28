@@ -139,9 +139,11 @@ class TestResolveOpenAITextModel:
         monkeypatch.setenv("OPENAI_FREE_MODEL", "gpt-5-nano")
         assert _resolve_text_model("free") == "gpt-5-nano"
 
-    def test_default_models_are_gpt5_mini(self):
+    def test_default_models_are_gpt54_mini(self):
+        # gpt-5-mini was retired by OpenAI in 2026-12; a default that names a
+        # retired model fails every call with 404.
         for model in (OPENAI_PAID_MODEL, OPENAI_FREE_MODEL):
-            assert model == "gpt-5-mini"
+            assert model == "gpt-5.4-mini"
 
 
 # ---------------------------------------------------------------------------

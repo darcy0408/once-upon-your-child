@@ -21,7 +21,7 @@ Design principles:
   filter already ran as the first layer). Callers protecting minors pass
   ``fail_closed=True`` to invert this to fail-CLOSED.
 - Age-band-aware: the classifier prompt is tailored to the child's age.
-- Fast and cheap: uses a small OpenAI model (gpt-5-mini by default), classified
+- Fast and cheap: uses a small OpenAI model (gpt-5.4-mini by default), classified
   at low reasoning effort. Overridable via OPENAI_MODERATION_MODEL.
 - Classifies only; never modifies story text.
 """
@@ -33,11 +33,16 @@ from concurrent.futures import ThreadPoolExecutor
 
 logger = logging.getLogger(__name__)
 
-# Moderation runs on the same OpenAI model family as story text (gpt-5-mini).
-# Overridable via OPENAI_MODERATION_MODEL so a deployment can point moderation
-# at a different OpenAI model without touching story-text generation. Model IDs
-# are bare OpenAI slugs (e.g. "gpt-5-mini", "gpt-4.1-mini").
-_DEFAULT_MODERATION_MODEL = "gpt-5-mini"
+# Moderation runs on a small OpenAI model. Overridable via
+# OPENAI_MODERATION_MODEL so a deployment can point moderation at a different
+# OpenAI model without a code change. Model IDs are bare OpenAI slugs (e.g.
+# "gpt-5.4-mini", "gpt-4.1-mini").
+#
+# OpenAI retires models. When it retired gpt-5-mini (2026-12) every classifier
+# call returned 404, moderation failed closed, and every story was written
+# twice with no user-facing error. If this default is retired too, set
+# OPENAI_MODERATION_MODEL on the worker AND web services first, then update it.
+_DEFAULT_MODERATION_MODEL = "gpt-5.4-mini"
 
 # Output-token budget for one classification call. The visible output is a
 # one-line JSON verdict, but gpt-5 is a reasoning family: the budget must also
@@ -548,7 +553,10 @@ def _classify_chunk(
         )
         return _unverified
     except Exception as exc:
-        logger.warning(
+        # ERROR, not WARNING: a classifier that cannot run is an outage (a
+        # retired model, a dead key, a vendor incident), and at WARNING it
+        # never reached Sentry while every story was being written twice.
+        logger.error(
             f"content_moderator: classifier error ({exc!r}), "
             f"{'failing closed' if fail_closed else 'failing open'}"
         )

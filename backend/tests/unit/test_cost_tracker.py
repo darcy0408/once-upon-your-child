@@ -20,9 +20,16 @@ from backend.services.cost_tracker import (
 # ---- Helper math ----
 
 
-def test_openai_text_cost_gpt5_mini():
+def test_openai_text_cost_default_model():
+    # Default is gpt-5.4-mini: 1M input at $0.75 + 1M output at $4.50
+    assert openai_text_cost(1_000_000, 1_000_000) == pytest.approx(5.25)
+
+
+def test_openai_text_cost_gpt5_mini_rates_kept_for_old_rows():
     # 1M input at $0.25 + 1M output at $2.00
-    assert openai_text_cost(1_000_000, 1_000_000) == pytest.approx(2.25)
+    assert openai_text_cost(1_000_000, 1_000_000, model="gpt-5-mini") == pytest.approx(
+        2.25
+    )
 
 
 def test_openai_text_cost_gpt4o_mini_rates():
@@ -31,9 +38,9 @@ def test_openai_text_cost_gpt4o_mini_rates():
     )
 
 
-def test_openai_text_cost_unknown_model_falls_back_to_gpt5_mini():
-    # An unrecognized model must cost like the workhorse model, never $0.
-    assert openai_text_cost(1_000_000, 0, model="mystery-model") == pytest.approx(0.25)
+def test_openai_text_cost_unknown_model_falls_back_to_default():
+    # An unrecognized model must cost like the default model, never $0.
+    assert openai_text_cost(1_000_000, 0, model="mystery-model") == pytest.approx(0.75)
 
 
 def test_openai_image_cost_token_rates():

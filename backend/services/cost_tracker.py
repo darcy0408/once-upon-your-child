@@ -77,13 +77,14 @@ def openrouter_passthrough_cost(base_cost: float) -> float:
     return base_cost * 1.05
 
 
-# USD per 1M tokens (input, output). Unknown models fall back to gpt-5-mini —
-# the workhorse text model — rather than silently costing $0.
+# USD per 1M tokens (input, output). Unknown models fall back to
+# gpt-5.4-mini — the default small text model — rather than silently costing $0.
 _OPENAI_TEXT_RATES = {
-    "gpt-5-mini": (0.25, 2.00),
+    "gpt-5-mini": (0.25, 2.00),  # retired by OpenAI 2026-12; kept for old rows
+    "gpt-5.4-mini": (0.75, 4.50),
     "gpt-4o-mini": (0.15, 0.60),
 }
-_OPENAI_TEXT_DEFAULT_MODEL = "gpt-5-mini"
+_OPENAI_TEXT_DEFAULT_MODEL = "gpt-5.4-mini"
 
 # Fallback when a gpt-image response carries no usage block: a 1024x1024 call
 # lands around ~1k output tokens (~$0.03); round up rather than under-count.

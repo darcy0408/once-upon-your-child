@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 # Overridable via env so a deployment can point Chronicle calls at a different
 # OpenAI model without touching story-text generation or moderation.
-_DEFAULT_CHRONICLE_MODEL = "gpt-5-mini"
+_DEFAULT_CHRONICLE_MODEL = "gpt-5.4-mini"
 _DEFAULT_CHRONICLE_MAX_TOKENS = 2048
 _DEFAULT_CHRONICLE_REASONING_EFFORT = "low"
 
