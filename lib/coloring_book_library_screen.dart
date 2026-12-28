@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
 import 'theme/age_band_theme.dart';
 import 'widgets/app_card.dart';
+import 'theme/app_theme.dart';
 
 class ColoringBookLibraryScreen extends StatefulWidget {
   const ColoringBookLibraryScreen({super.key});
@@ -289,7 +290,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
 
   Widget _buildEmptyState() {
     // Sits on the dark scaffold.
-    final onDark = Theme.of(context).extension<AgeBandThemeData>()?.textOnDark;
+    final onDark = Theme.of(context).extension<AgeBandThemeData>()?.quietOnDark;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

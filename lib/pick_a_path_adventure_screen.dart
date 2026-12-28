@@ -1554,7 +1554,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
               style: TextStyle(
                 fontSize: isSprout ? 18 : 16,
                 fontWeight: FontWeight.w600,
-                color: _bandTheme.textOnDark,
+                color: _bandTheme.quietOnDark,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1564,7 +1564,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                 Expanded(
                   child: TextButton(
                     style: TextButton.styleFrom(
-                        foregroundColor: _bandTheme.textOnDark),
+                        foregroundColor: _bandTheme.quietOnDark),
                     onPressed: () => setState(() {
                       _showCustomInput = false;
                       _customChoiceController.clear();
@@ -1615,12 +1615,12 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.mic_rounded, color: _bandTheme.textOnDark, size: 28),
+            Icon(Icons.mic_rounded, color: _bandTheme.quietOnDark, size: 28),
             const SizedBox(width: 10),
             Text(
               'Something else...',
               style: TextStyle(
-                color: _bandTheme.textOnDark,
+                color: _bandTheme.quietOnDark,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -1775,7 +1775,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
               icon: const Icon(Icons.auto_awesome, size: 16),
               label: const Text('✨ Do something else...'),
               style: TextButton.styleFrom(
-                foregroundColor: band.textOnDark,
+                foregroundColor: band.quietOnDark,
               ),
             ),
           )
@@ -1798,7 +1798,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: band.textOnDark,
+                    color: band.quietOnDark,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1810,10 +1810,11 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                     maxLength: 200,
                     maxLines: 2,
                     autofocus: true,
-                    style: TextStyle(color: band.textOnDark),
+                    style: TextStyle(color: band.quietOnDark),
                     decoration: InputDecoration(
                       hintText: 'Type your own idea...',
-                      hintStyle: const TextStyle(color: AppColors.hintOnDark),
+                      hintStyle: TextStyle(
+                          color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
                       filled: false,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -1823,7 +1824,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                         vertical: 8,
                       ),
                       counterStyle:
-                          TextStyle(fontSize: 11, color: band.textOnDark),
+                          TextStyle(fontSize: 11, color: band.quietOnDark),
                     ),
                     onSubmitted: (_) => _handleCustomChoice(),
                   ),
@@ -1834,7 +1835,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   children: [
                     TextButton(
                       style: TextButton.styleFrom(
-                          foregroundColor: band.textOnDark),
+                          foregroundColor: band.quietOnDark),
                       onPressed: () => setState(() {
                         _showCustomInput = false;
                         _customChoiceController.clear();

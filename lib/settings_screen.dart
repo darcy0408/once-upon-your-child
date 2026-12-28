@@ -76,9 +76,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 20),
                   decoration: InputDecoration(
                     labelText: 'Answer',
-                    labelStyle: const TextStyle(color: AppColors.hintOnDark),
+                    labelStyle: TextStyle(color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
                     floatingLabelStyle:
-                        const TextStyle(color: AppColors.hintOnDark),
+                        TextStyle(color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
                     hintText: '?',
                     hintStyle: const TextStyle(color: AppColors.hintOnDark),
                     errorText: error,
@@ -484,7 +484,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           spacing: AppSpacing.sm,
           children: [
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: onDark),
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context)
+                      .extension<AgeBandThemeData>()
+                      ?.quietOnDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -495,7 +498,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: const Text('Privacy Policy'),
             ),
             TextButton(
-              style: TextButton.styleFrom(foregroundColor: onDark),
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context)
+                      .extension<AgeBandThemeData>()
+                      ?.quietOnDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(

@@ -17,6 +17,7 @@ import '../premium_upgrade_screen.dart';
 import '../utils/paywall_gate.dart';
 import '../theme/age_band_theme.dart';
 import '../widgets/app_card.dart';
+import '../theme/app_theme.dart';
 
 typedef SubscriptionLoader = Future<SubscriptionStatus?> Function(String userId);
 typedef SubscriptionSyncer = Future<void> Function(String userId);
@@ -668,7 +669,7 @@ class _SubscriptionManagementScreenState
             const SizedBox(height: 16),
             Center(
               child: TextButton(
-                style: TextButton.styleFrom(foregroundColor: _band.textOnDark),
+                style: TextButton.styleFrom(foregroundColor: _band.quietOnDark),
                 onPressed: _restorePurchases,
                 child: const Text('Restore Purchases'),
               ),

@@ -23,6 +23,7 @@ import '../theme/age_band_theme.dart';
 import 'bedtime_tap_gate.dart';
 import 'wizard_steps/superhero_entry_screen.dart' show SuperheroEntryScreen;
 import 'wizard_steps/wizard_data_mapper.dart';
+import '../theme/app_theme.dart';
 
 /// Voice-driven bedtime story wizard.
 /// Minimal screen — just a pulsing star and voice interaction.
@@ -1607,7 +1608,7 @@ class _BedtimeWizardScreenState extends ConsumerState<BedtimeWizardScreen>
                     child: Text(
                       _statusText,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.6),
+                        color: AppColors.lilacOnDark.withValues(alpha: 0.65),
                         fontSize: 14,
                         fontStyle: FontStyle.italic,
                       ),

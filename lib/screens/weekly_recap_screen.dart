@@ -271,7 +271,7 @@ Color _cardInk(BuildContext context) =>
 /// Ink for text sitting directly on the dark scaffold.
 Color _scaffoldInk(BuildContext context) =>
     (Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme)
-        .textOnDark;
+        .quietOnDark;
 
 class _StatCard extends StatelessWidget {
   final int count;

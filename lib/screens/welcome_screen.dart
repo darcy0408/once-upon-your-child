@@ -732,7 +732,8 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             Text(
               'Your browser will ask for microphone permission',
               style:
-                  GoogleFonts.sourceSans3(color: Colors.white54, fontSize: 11),
+                  GoogleFonts.sourceSans3(
+                      color: AppColors.lilacOnDark.withValues(alpha: 0.75), fontSize: 11),
             ),
           ],
           const SizedBox(height: AppSpacing.lg),
@@ -914,7 +915,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Text(
               'Older?',
-              style: TextStyle(color: Colors.white54, fontSize: 13),
+              style: TextStyle(color: AppColors.lilacOnDark.withValues(alpha: 0.75), fontSize: 13),
             ),
           ),
           const Expanded(child: Divider(color: Colors.white24)),

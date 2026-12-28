@@ -2062,7 +2062,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
         AnimatedDefaultTextStyle(
           duration: const Duration(milliseconds: 220),
           style: TextStyle(
-            color: hasTeam ? const Color(0xFFFFE08A) : Colors.white70,
+            color: hasTeam ? const Color(0xFFFFE08A) : AppColors.lilacOnDark.withValues(alpha: 0.85),
             fontSize: hasTeam ? 15 : 13,
             fontWeight: hasTeam ? FontWeight.w600 : FontWeight.w500,
             fontStyle: hasTeam ? FontStyle.normal : FontStyle.italic,
@@ -2373,7 +2373,8 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
                   '...or bring someone along',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
+                  style: TextStyle(
+                      color: AppColors.lilacOnDark.withValues(alpha: 0.85), fontSize: 11),
                 ),
               ),
               const Expanded(child: Divider(color: Colors.white24)),
@@ -3711,7 +3712,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
                     fillColor: Colors.transparent,
                     hintText: 'or type it here',
                     hintStyle: GoogleFonts.fredoka(
-                      color: Colors.white70,
+                      color: AppColors.lilacOnDark.withValues(alpha: 0.85),
                       fontSize: 18,
                       fontWeight: FontWeight.w500,
                     ),

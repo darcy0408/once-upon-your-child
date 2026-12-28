@@ -5,6 +5,7 @@ import '../widgets/subscribe_button.dart';
 import '../widgets/subscription_status_banner.dart';
 import 'theme/age_band_theme.dart';
 import 'widgets/app_card.dart';
+import 'theme/app_theme.dart';
 
 /// Example screen showing how to use the SubscribeButton widget
 class SubscriptionScreen extends StatelessWidget {
@@ -109,7 +110,7 @@ class SubscriptionScreen extends StatelessWidget {
                 child: Text(
                   'Have a gift code?',
                   style: TextStyle(
-                    color: band.textOnDark,
+                    color: band.quietOnDark,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

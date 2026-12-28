@@ -19,6 +19,7 @@ import 'theme/age_band_asset_resolver.dart';
 import 'theme/age_band_theme.dart';
 import 'widgets/avatar_generating_view.dart';
 import 'widgets/safe_asset_image.dart';
+import 'theme/app_theme.dart';
 
 // Dev-only: when built with --dart-define=DEV_SAMPLE_PHOTO=true, the photo step
 // offers a button that injects a synthesized sample photo, so the real
@@ -1788,7 +1789,8 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
                     decoration: InputDecoration(
                       hintText: 'e.g. lighter hair, more curly',
                       hintStyle: GoogleFonts.quicksand(
-                          color: Colors.white54, fontSize: 13),
+                          color: AppColors.lilacOnDark.withValues(alpha: 0.75),
+                          fontSize: 13),
                       filled: true,
                       fillColor: Colors.white.withAlpha(12),
                       contentPadding: const EdgeInsets.symmetric(
@@ -1875,7 +1877,8 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
                 }),
                 child: Text(
                   'Cancel',
-                  style: GoogleFonts.quicksand(color: Colors.white54),
+                  style: GoogleFonts.quicksand(
+                      color: AppColors.lilacOnDark.withValues(alpha: 0.75)),
                 ),
               ),
             ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../theme/age_band_theme.dart';
 import '../../utils/motion_utils.dart';
+import '../../theme/app_theme.dart';
 
 /// Border drawn around a selected [GenderImageButton]. The border sits OUTSIDE
 /// the card's fixed-size child, so a card occupies `width + 2 * border`.
@@ -298,7 +299,7 @@ class _ThemedNameInputState extends State<ThemedNameInput>
                             fontWeight: FontWeight.w400,
                           )
                         : TextStyle(
-                            color: Colors.white70,
+                            color: AppColors.lilacOnDark.withValues(alpha: 0.85),
                             fontSize: widget.fontSize * 0.85,
                           ),
                     border: InputBorder.none,

@@ -150,13 +150,13 @@ class _TimesUpScreenState extends State<TimesUpScreen> {
                             ),
                             decoration: InputDecoration(
                               labelText: 'Answer',
-                              labelStyle: const TextStyle(
-                                  color: AppColors.hintOnDark),
-                              floatingLabelStyle: const TextStyle(
-                                  color: AppColors.hintOnDark),
+                              labelStyle: TextStyle(
+                                  color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
+                              floatingLabelStyle: TextStyle(
+                                  color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
                               hintText: '??',
                               hintStyle: GoogleFonts.fredoka(
-                                color: Colors.white.withAlpha(140),
+                                color: AppColors.lilacOnDark.withValues(alpha: 0.7),
                               ),
                               enabledBorder: UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.white24),

@@ -27,6 +27,9 @@ class AppColors {
   /// AppCard.
   static const hintOnDark = Colors.white70;
 
+  /// Soft lilac ink for dark backgrounds, where pure white is not wanted.
+  static const lilacOnDark = Color(0xFFEBD9F7);
+
   // Accent colors
   static const gold = Color(0xFFFFD54F); // Gold for selections/highlights
   static const goldLight = Color(0xFFFFE082); // Light gold for glows
@@ -288,4 +291,11 @@ class AppTheme {
       extensions: [band],
     );
   }
+}
+
+/// On-dark ink that is never pure white.
+extension QuietOnDarkInk on AgeBandThemeData {
+  Color get quietOnDark => textOnDark == const Color(0xFFFFFFFF)
+      ? AppColors.lilacOnDark
+      : textOnDark;
 }

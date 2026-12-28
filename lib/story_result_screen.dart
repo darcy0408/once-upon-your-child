@@ -5697,7 +5697,7 @@ class _PostStoryActionBar extends StatelessWidget {
                 child: Text(
                   'Start Fresh',
                   style: TextStyle(
-                    color: Colors.white70,
+                    color: band.quietOnDark,
                     fontSize: 12,
                     fontFamily: band.uiFontFamily,
                   ),

@@ -289,7 +289,7 @@ class StoryBookPage extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
                         color: darkPage
-                            ? Colors.white.withValues(alpha: 0.5)
+                            ? AppColors.lilacOnDark.withValues(alpha: 0.6)
                             : const Color(0xFF7A6236),
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../theme/age_band_theme.dart';
+import '../theme/app_theme.dart';
 
 class ErrorBoundary extends StatefulWidget {
   final Widget child;
@@ -105,7 +106,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
       if (fallback != null) return fallback;
 
       // The scaffold is the band's dark one; headlineSmall keeps a dark ink.
-      final ink = Theme.of(context).extension<AgeBandThemeData>()?.textOnDark;
+      final ink = Theme.of(context).extension<AgeBandThemeData>()?.quietOnDark;
 
       return Scaffold(
         body: Center(
