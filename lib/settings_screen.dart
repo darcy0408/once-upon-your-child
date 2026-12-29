@@ -171,7 +171,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.dashboard_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: Text(
                       isMature ? 'Activity Dashboard' : 'Parent Dashboard',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -190,7 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.calendar_view_week_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: const Text('Weekly Recap',
                       style: TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(isMature
@@ -208,7 +208,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.people_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: Text(
                       isMature ? 'Manage Profiles' : 'Manage Child Profiles',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -300,7 +300,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppCard(
       child: ListTile(
         leading: const Icon(Icons.workspace_premium_rounded,
-            color: AppColors.primary),
+            color: AppColors.gold),
         title: const Text('Premium Subscription',
             style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: const Text('Manage your plan, billing and receipts'),
@@ -318,7 +318,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppCard(
       child: ListTile(
         leading:
-            const Icon(Icons.card_giftcard_rounded, color: AppColors.primary),
+            const Icon(Icons.card_giftcard_rounded, color: AppColors.gold),
         title: const Text('Redeem a gift code',
             style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: const Text('Got Premium as a gift? Enter your code here'),

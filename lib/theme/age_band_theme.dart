@@ -88,8 +88,8 @@ class AgeBandThemeData extends ThemeExtension<AgeBandThemeData> {
   final Color textOnLight;
 
   /// Background for content cards (AppCard, story text panels). Never plain
-  /// white/cream — young bands get warm tinted lights, mature bands rich
-  /// darks, so cards feel like part of the world instead of a form.
+  /// white/cream — every band gets a rich dark (young bands warm plums and
+  /// violets), so cards feel like part of the world instead of a form.
   final Color cardColor;
 
   /// Text/icon color guaranteed to contrast with [cardColor] (>= 4.5:1).
@@ -380,8 +380,8 @@ const sproutTheme = AgeBandThemeData(
   surface: Color(0xFFFFE3C2), // Warm apricot — tinted, never white
   textOnDark: Color(0xFFFFFFFF),
   textOnLight: Color(0xFF3E2723), // Dark brown for readability
-  cardColor: Color(0xFFFFE3C2), // Warm apricot card
-  onCard: Color(0xFF4E342E), // Cocoa ink (11:1 on apricot)
+  cardColor: Color(0xFF3D2356), // Warm plum card
+  onCard: Color(0xFFFFE9D6), // Apricot ink (11:1 on plum)
   // Rounded, bubbly font
   uiFontFamily: 'Nunito',
   storyFontFamily: 'Merriweather',
@@ -432,8 +432,8 @@ const explorerTheme = AgeBandThemeData(
   surface: Color(0xFFEBD9F7), // Soft lilac (replaces the stray teal)
   textOnDark: Color(0xFFFFFFFF),
   textOnLight: Color(0xFF38115C),
-  cardColor: Color(0xFFEBD9F7), // Lilac card
-  onCard: Color(0xFF38115C), // Deep violet ink (10:1 on lilac)
+  cardColor: Color(0xFF361A66), // Royal violet card
+  onCard: Color(0xFFEBD9F7), // Lilac ink (10:1 on violet)
   // Current Quicksand font
   uiFontFamily: 'Quicksand',
   storyFontFamily: 'Merriweather',
@@ -678,8 +678,8 @@ final _sproutGirl = sproutTheme.recolored(
   gradientEnd: const Color(0xFFA34877),
   surface: const Color(0xFFFFDCE8),
   textOnLight: const Color(0xFF4A2233),
-  cardColor: const Color(0xFFFFDCE8), // Blush card
-  onCard: const Color(0xFF4A2233), // Plum-brown ink
+  cardColor: const Color(0xFF4F1D49), // Rose-plum card
+  onCard: const Color(0xFFFFE1EC), // Blush ink
 );
 
 /// Sprout boy — "Campfire Glow": the ember orange leans warmer, sunset
@@ -689,8 +689,8 @@ final _sproutBoy = sproutTheme.recolored(
   gradientMid: const Color(0xFF6B2D4F),
   gradientEnd: const Color(0xFFA34A2A),
   surface: const Color(0xFFFFE2B8),
-  cardColor: const Color(0xFFFFE2B8), // Butter card
-  onCard: const Color(0xFF3E2723),
+  cardColor: const Color(0xFF40253D), // Ember-plum card
+  onCard: const Color(0xFFFFE8C7), // Butter ink
 );
 
 /// Explorer girl — "Orchid Magic": brighter orchid purple, same gold magic.
@@ -703,8 +703,8 @@ final _explorerGirl = explorerTheme.recolored(
   gradientEnd: const Color(0xFF53107E),
   surface: const Color(0xFFF6D9F0),
   textOnLight: const Color(0xFF511254),
-  cardColor: const Color(0xFFF6D9F0), // Pink-lilac card
-  onCard: const Color(0xFF511254),
+  cardColor: const Color(0xFF4C166C), // Orchid card
+  onCard: const Color(0xFFF6D9F0), // Pink-lilac ink
 );
 
 /// Explorer boy — "Royal Wizard": deeper violet-indigo, same gold magic.
@@ -717,8 +717,8 @@ final _explorerBoy = explorerTheme.recolored(
   gradientEnd: const Color(0xFF2B1370),
   surface: const Color(0xFFDEDAF8),
   textOnLight: const Color(0xFF201461),
-  cardColor: const Color(0xFFDEDAF8), // Periwinkle card
-  onCard: const Color(0xFF201461),
+  cardColor: const Color(0xFF26196B), // Royal indigo card
+  onCard: const Color(0xFFDEDAF8), // Periwinkle ink
 );
 
 /// Adventurer boy — "Midnight Voyager": dark navy + copper. Treasure-map

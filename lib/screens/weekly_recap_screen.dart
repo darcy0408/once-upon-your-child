@@ -186,7 +186,7 @@ class _WeeklyRecapScreenState extends ConsumerState<WeeklyRecapScreen> {
                       ListTile(
                         dense: true,
                         leading: const Icon(Icons.auto_stories_rounded,
-                            color: AppColors.primary),
+                            color: AppColors.gold),
                         title: Text(
                             story.title.isNotEmpty
                                 ? story.title
@@ -215,7 +215,7 @@ class _WeeklyRecapScreenState extends ConsumerState<WeeklyRecapScreen> {
                       ListTile(
                         dense: true,
                         leading: const Icon(Icons.flag_rounded,
-                            color: AppColors.primary),
+                            color: AppColors.gold),
                         title: Text(
                             quest.title.isNotEmpty
                                 ? quest.title

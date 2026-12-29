@@ -1156,7 +1156,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
             Align(
               alignment: Alignment.topRight,
               child: IconButton(
-                icon: Icon(Icons.volume_off_rounded, color: band.primary),
+                icon: Icon(Icons.volume_off_rounded, color: band.accentLight),
                 tooltip: 'Stop reading',
                 onPressed: () => AppTtsService.instance.stop(),
               ),

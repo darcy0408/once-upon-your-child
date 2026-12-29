@@ -16,6 +16,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/age_band_theme.dart';
+import '../theme/app_theme.dart';
 
 /// A single listed crisis resource (name, action lines, url).
 class CrisisResource {
@@ -109,13 +110,16 @@ final List<CrisisResource> _usCrisisResources = [
 /// not red emergency styling — the placement (top + bottom of a sensitive
 /// quest) does the work; the visual treatment stays in the "we care about
 /// you" register rather than the "danger" one.
+///
+/// The panel paints its own opaque dark background with light ink, so the
+/// helplines stay readable on any parent, including the parchment "The End"
+/// page.
 class CrisisResourcesPanel extends StatelessWidget {
   const CrisisResourcesPanel({super.key});
 
   /// Earthy warm sand/clay base. Independent of band accent so the panel
   /// reads as "support information" rather than "story content".
   static const Color _warmBase = Color(0xFFC9A678);
-  static const Color _warmDeep = Color(0xFF8B6B3D);
 
   Future<void> _open(Uri uri) async {
     if (await canLaunchUrl(uri)) {
@@ -129,76 +133,71 @@ class CrisisResourcesPanel extends StatelessWidget {
     final useSerif = band == null || band.band.isMature;
     final headlineStyle = useSerif
         ? GoogleFonts.sourceSans3(
-            color: Colors.white,
+            color: AppColors.gold,
             fontSize: 15,
             fontWeight: FontWeight.w700,
             letterSpacing: 0.2,
           )
         : GoogleFonts.fredoka(
-            color: Colors.white,
+            color: AppColors.gold,
             fontSize: 15,
             fontWeight: FontWeight.w700,
           );
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _warmBase.withAlpha(60),
-            _warmDeep.withAlpha(35),
+    return Material(
+      color: AppColors.deepSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: _warmBase.withAlpha(140), width: 1.2),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.favorite_rounded,
+                    size: 18, color: _warmBase.withAlpha(230)),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'If you or someone you know is in crisis',
+                    style: headlineStyle,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final r in _usCrisisResources) ...[
+              _ResourceRow(
+                resource: r,
+                onTapAction: () => _open(r.actionUri),
+                onTapSecondary: r.secondaryActionUri == null
+                    ? null
+                    : () => _open(r.secondaryActionUri!),
+                onTapUrl: () => _open(Uri.parse(r.url)),
+                useSerif: useSerif,
+              ),
+              const SizedBox(height: 8),
+            ],
+            const SizedBox(height: 2),
+            Text(
+              'These services are free, confidential, available 24/7.',
+              style: useSerif
+                  ? GoogleFonts.sourceSans3(
+                      color: AppColors.lilacOnDark,
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                    )
+                  : GoogleFonts.fredoka(
+                      color: AppColors.lilacOnDark,
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                    ),
+            ),
           ],
         ),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _warmBase.withAlpha(140), width: 1.2),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.favorite_rounded,
-                  size: 18, color: _warmBase.withAlpha(230)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'If you or someone you know is in crisis',
-                  style: headlineStyle,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          for (final r in _usCrisisResources) ...[
-            _ResourceRow(
-              resource: r,
-              onTapAction: () => _open(r.actionUri),
-              onTapSecondary: r.secondaryActionUri == null
-                  ? null
-                  : () => _open(r.secondaryActionUri!),
-              onTapUrl: () => _open(Uri.parse(r.url)),
-              useSerif: useSerif,
-            ),
-            const SizedBox(height: 8),
-          ],
-          const SizedBox(height: 2),
-          Text(
-            'These services are free, confidential, available 24/7.',
-            style: useSerif
-                ? GoogleFonts.sourceSans3(
-                    color: Colors.white.withAlpha(180),
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  )
-                : GoogleFonts.fredoka(
-                    color: Colors.white.withAlpha(180),
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                  ),
-          ),
-        ],
       ),
     );
   }
@@ -210,13 +209,13 @@ class CrisisResourcesPanel extends StatelessWidget {
 /// child who types something distressing always has real resources one tap
 /// away. Non-blocking by design: it never scolds and never prevents the child
 /// from continuing — they can dismiss it and their story still goes through.
-/// The warm dark backdrop keeps the panel in the "we care about you" register
+/// The dark backdrop keeps the panel in the "we care about you" register
 /// rather than a red "danger" one.
 Future<void> showCrisisResourcesSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF2A2118), // warm dark, matches the panel
+    backgroundColor: AppColors.deepSurface, // matches the panel
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -251,23 +250,23 @@ class _ResourceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final nameStyle = useSerif
         ? GoogleFonts.sourceSans3(
-            color: Colors.white,
+            color: AppColors.lilacOnDark,
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
           )
         : GoogleFonts.fredoka(
-            color: Colors.white,
+            color: AppColors.lilacOnDark,
             fontSize: 13.5,
             fontWeight: FontWeight.w600,
           );
     final descStyle = useSerif
         ? GoogleFonts.sourceSans3(
-            color: Colors.white.withAlpha(210),
+            color: AppColors.lilacOnDark,
             fontSize: 12.5,
             height: 1.4,
           )
         : GoogleFonts.fredoka(
-            color: Colors.white.withAlpha(210),
+            color: AppColors.lilacOnDark,
             fontSize: 12.5,
             height: 1.4,
           );

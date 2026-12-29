@@ -172,17 +172,24 @@ class StoryNotesButton extends StatelessWidget {
   final String? heroName;
   final String? caregiverName;
 
+  /// Whether the link sits on the light parchment page (the story's "The End"
+  /// leaf), which needs dark ink instead of the on-dark ink.
+  final bool onParchment;
+
   const StoryNotesButton({
     super.key,
     required this.focusValue,
     required this.band,
     this.heroName,
     this.caregiverName,
+    this.onParchment = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = themeForBand(band);
+    final ink =
+        onParchment ? theme.textOnLight : theme.textOnDark.withAlpha(200);
     return TextButton.icon(
       onPressed: () {
         Navigator.of(context).push(
@@ -200,10 +207,11 @@ class StoryNotesButton extends StatelessWidget {
       label: Text(
         'Why this story?',
         style: TextStyle(
-          color: theme.textOnDark.withAlpha(200),
+          color: ink,
           fontWeight: FontWeight.w600,
           decoration: TextDecoration.underline,
-          decorationColor: theme.accent.withAlpha(150),
+          decorationColor:
+              onParchment ? ink : theme.accent.withAlpha(150),
         ),
       ),
     );

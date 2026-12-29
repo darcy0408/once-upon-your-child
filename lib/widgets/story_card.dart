@@ -222,9 +222,9 @@ class StoryCard extends ConsumerWidget {
                              value: 'delete',
                              child: Row(
                                children: [
-                                 Icon(Icons.delete, color: Colors.red, size: 18),
+                                 Icon(Icons.delete, color: Color(0xFFFF8A80), size: 18),
                                  SizedBox(width: 8),
-                                 Text('Delete', style: TextStyle(color: Colors.red)),
+                                 Text('Delete', style: TextStyle(color: Color(0xFFFF8A80))),
                                ],
                              ),
                            ),

@@ -4210,6 +4210,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         focusValue: focus,
         band: disclosureBand,
         heroName: widget.characterName,
+        // The End page is parchment except in high-contrast (black) mode.
+        onParchment: !_highContrastMode,
       ),
     ];
   }

@@ -895,7 +895,8 @@ class _ParentControlsScreenState extends State<ParentControlsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFFF8A80)),
             child: const Text('Delete Everything'),
           ),
         ],

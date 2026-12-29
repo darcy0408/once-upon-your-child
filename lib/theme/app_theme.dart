@@ -30,8 +30,8 @@ class AppColors {
   /// Soft lilac ink for dark backgrounds, where pure white is not wanted.
   static const lilacOnDark = Color(0xFFEBD9F7);
 
-  /// Deep purple for dialogs, sheets, menus and cards in bands whose own card
-  /// colour is light. Nothing in the app opens on a white or cream surface.
+  /// Deep purple for surfaces that do not follow a band's card colour.
+  /// Nothing in the app opens on a white or cream surface.
   static const deepSurface = Color(0xFF2A1450);
 
   // Accent colors
@@ -359,9 +359,8 @@ class AppTheme {
     );
   }
 
-  /// [theme] adjusted for a subtree that sits on a light surface (the young
-  /// bands' tinted cards and the parchment reader page), where the app's
-  /// on-dark component colours would disappear.
+  /// [theme] adjusted for a subtree that sits on a light surface (the parchment
+  /// reader page), where the app's on-dark component colours would disappear.
   static ThemeData onLightSurface(ThemeData theme, AgeBandThemeData band) {
     final scheme = ColorScheme.fromSeed(
       seedColor: band.accent,

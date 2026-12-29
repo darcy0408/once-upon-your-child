@@ -359,7 +359,8 @@ class SavedStoriesScreen extends ConsumerWidget {
             child: const Text('Keep it'),
           ),
           TextButton(
-            style: TextButton.styleFrom(foregroundColor: Colors.redAccent),
+            style: TextButton.styleFrom(
+                foregroundColor: const Color(0xFFFF8A80)),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Delete'),
           ),
@@ -914,9 +915,9 @@ class _SwipeableStoryTile extends StatelessWidget {
               ),
               ListTile(
                 leading:
-                    const Icon(Icons.delete_outline, color: Colors.redAccent),
+                    const Icon(Icons.delete_outline, color: Color(0xFFFF8A80)),
                 title: const Text('Delete',
-                    style: TextStyle(color: Colors.redAccent)),
+                    style: TextStyle(color: Color(0xFFFF8A80))),
                 onTap: () {
                   Navigator.pop(context);
                   onDelete();

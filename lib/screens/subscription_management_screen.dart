@@ -287,7 +287,7 @@ class _SubscriptionManagementScreenState
             },
             child: const Text(
               'Cancel Subscription',
-              style: TextStyle(color: Colors.redAccent),
+              style: TextStyle(color: Color(0xFFFF8A80)),
             ),
           ),
         ],

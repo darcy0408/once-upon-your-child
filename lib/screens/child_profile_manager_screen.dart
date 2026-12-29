@@ -273,7 +273,7 @@ class _ChildProfileManagerScreenState
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child:
-                const Text('Delete', style: TextStyle(color: Colors.redAccent)),
+                const Text('Delete', style: TextStyle(color: Color(0xFFFF8A80))),
           ),
         ],
       ),
