@@ -1677,15 +1677,19 @@ class ApiServiceManager {
                 'Summoning characters...',
                 'Weaving magic words...',
                 'Adding sparkle...',
-                'Almost ready...',
+                'Still writing your story...',
               ];
-          if (elapsedSec < 3) {
+          // A real story takes a couple of minutes, and these headlines are
+          // driven by the clock alone, so they are spread out and the last
+          // one must stay true however long the wait runs. It used to read
+          // "Almost ready..." from 25 seconds on.
+          if (elapsedSec < 6) {
             onProgress(phases[0]);
-          } else if (elapsedSec < 8) {
-            onProgress(phases[1]);
           } else if (elapsedSec < 15) {
+            onProgress(phases[1]);
+          } else if (elapsedSec < 30) {
             onProgress(phases[2]);
-          } else if (elapsedSec < 25) {
+          } else if (elapsedSec < 60) {
             onProgress(phases[3]);
           } else {
             onProgress(phases[4]);

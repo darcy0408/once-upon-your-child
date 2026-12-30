@@ -774,7 +774,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                     'Developing your character...',
                     'Writing your story...',
                     'Adding depth and detail...',
-                    'Almost ready...',
+                    'Still writing your story...',
                   ]
                 // FR-04 (Audit 14): give the younger bands staged progress
                 // too, so a 15-30s wait shows movement instead of one frozen
@@ -784,7 +784,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                     'Gathering your companions...',
                     'Building your world...',
                     'Writing your adventure...',
-                    'Almost ready...',
+                    'Still writing your adventure...',
                   ]);
 
         // MT-235 Phase 2: the cliffhanger thread this saga Issue left dangling,
@@ -2861,6 +2861,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                                 : null,
                             progress: _honestProgress,
                             partialText: _partialTextForLoadingView,
+                            showRiddles: band.band == AgeBand.explorer,
                           )
                         : _PulsingCastSpellFrame(
                             isReady: !_isGenerating && data.isComplete,
