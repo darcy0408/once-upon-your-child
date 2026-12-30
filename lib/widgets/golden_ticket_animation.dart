@@ -144,7 +144,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
       width: 300,
       height: 450,
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E7), // Parchment
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.gold, width: 4),
         boxShadow: [
@@ -173,7 +173,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.book, size: 80, color: AppColors.primary),
+                const Icon(Icons.book, size: 80, color: AppColors.gold),
                 const SizedBox(height: 24),
                 Text(
                   widget.title,
@@ -182,7 +182,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Merriweather',
-                    color: Color(0xFF2C3E50),
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -192,7 +192,7 @@ class _GoldenTicketAnimationState extends State<GoldenTicketAnimation>
                     letterSpacing: 4,
                     fontWeight: FontWeight.w300,
                     fontSize: 12,
-                    color: Colors.grey,
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
                 const Spacer(),

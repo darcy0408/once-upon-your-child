@@ -1156,7 +1156,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
             Align(
               alignment: Alignment.topRight,
               child: IconButton(
-                icon: Icon(Icons.volume_off_rounded, color: band.primary),
+                icon: Icon(Icons.volume_off_rounded, color: band.accentLight),
                 tooltip: 'Stop reading',
                 onPressed: () => AppTtsService.instance.stop(),
               ),
@@ -1272,6 +1272,10 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
     );
   }
 
+  /// Ink of the app theme's card, which is what [AppCard] paints.
+  Color get _cardInk =>
+      (Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme).onCard;
+
   Widget _buildInventorySection() {
     return AppCard(
       child: Column(
@@ -1291,6 +1295,8 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                       : 'My Backpack (${_inventory.length})',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
+                        // This context is above the card, so name its ink.
+                        color: _cardInk,
                       ),
                 ),
                 const Spacer(),
@@ -1340,6 +1346,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   _isMature ? 'Story Thread' : 'Adventure Map',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
+                        color: _cardInk,
                       ),
                 ),
                 const Spacer(),
@@ -1554,7 +1561,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
               style: TextStyle(
                 fontSize: isSprout ? 18 : 16,
                 fontWeight: FontWeight.w600,
-                color: Colors.deepPurple.shade700,
+                color: _bandTheme.quietOnDark,
               ),
               textAlign: TextAlign.center,
             ),
@@ -1563,6 +1570,8 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
               children: [
                 Expanded(
                   child: TextButton(
+                    style: TextButton.styleFrom(
+                        foregroundColor: _bandTheme.quietOnDark),
                     onPressed: () => setState(() {
                       _showCustomInput = false;
                       _customChoiceController.clear();
@@ -1613,12 +1622,12 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.mic_rounded, color: Colors.deepPurple, size: 28),
+            Icon(Icons.mic_rounded, color: _bandTheme.quietOnDark, size: 28),
             const SizedBox(width: 10),
-            const Text(
+            Text(
               'Something else...',
               style: TextStyle(
-                color: Colors.deepPurple,
+                color: _bandTheme.quietOnDark,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -1773,7 +1782,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
               icon: const Icon(Icons.auto_awesome, size: 16),
               label: const Text('✨ Do something else...'),
               style: TextButton.styleFrom(
-                foregroundColor: Colors.deepPurple,
+                foregroundColor: band.quietOnDark,
               ),
             ),
           )
@@ -1796,7 +1805,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Colors.deepPurple.shade700,
+                    color: band.quietOnDark,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1808,8 +1817,12 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                     maxLength: 200,
                     maxLines: 2,
                     autofocus: true,
+                    style: TextStyle(color: band.quietOnDark),
                     decoration: InputDecoration(
                       hintText: 'Type your own idea...',
+                      hintStyle: TextStyle(
+                          color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
+                      filled: false,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -1817,7 +1830,8 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                         horizontal: 12,
                         vertical: 8,
                       ),
-                      counterStyle: const TextStyle(fontSize: 11),
+                      counterStyle:
+                          TextStyle(fontSize: 11, color: band.quietOnDark),
                     ),
                     onSubmitted: (_) => _handleCustomChoice(),
                   ),
@@ -1827,6 +1841,8 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
+                      style: TextButton.styleFrom(
+                          foregroundColor: band.quietOnDark),
                       onPressed: () => setState(() {
                         _showCustomInput = false;
                         _customChoiceController.clear();

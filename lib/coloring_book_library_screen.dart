@@ -9,6 +9,9 @@ import 'config/environment.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:http/http.dart' as http;
+import 'theme/age_band_theme.dart';
+import 'widgets/app_card.dart';
+import 'theme/app_theme.dart';
 
 class ColoringBookLibraryScreen extends StatefulWidget {
   const ColoringBookLibraryScreen({super.key});
@@ -132,17 +135,20 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
-            child: Padding(
-              padding: EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Downloading...'),
-                ],
+            color: Theme.of(context).extension<AgeBandThemeData>()?.cardColor,
+            child: const CardInk(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Text('Downloading...'),
+                  ],
+                ),
               ),
             ),
           ),
@@ -283,6 +289,8 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
   }
 
   Widget _buildEmptyState() {
+    // Sits on the dark scaffold.
+    final onDark = Theme.of(context).extension<AgeBandThemeData>()?.quietOnDark;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -293,14 +301,14 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
             'No Coloring Pages Yet',
             style: TextStyle(
               fontSize: 24,
-              color: Colors.grey.shade600,
+              color: onDark,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Generate coloring pages from your stories!',
-            style: TextStyle(fontSize: 16, color: Colors.grey.shade500),
+            style: TextStyle(fontSize: 16, color: onDark),
           ),
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -338,11 +346,15 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
   }
 
   Widget _buildColoringPageCard(ColoringPage page) {
+    final band =
+        Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
     return Card(
       elevation: 4,
+      color: band.cardColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: CardInk(
+          child: InkWell(
         onTap: () {
           Navigator.push(
             context,
@@ -375,7 +387,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
                     },
                     errorBuilder: (context, error, stackTrace) {
                       return Container(
-                        color: Colors.grey.shade200,
+                        color: AppColors.deepSurface,
                         child: const Icon(Icons.error,
                             size: 40, color: Colors.red),
                       );
@@ -432,7 +444,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
                     'Created ${_formatDate(page.createdAt)}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade600,
+                      color: band.onCard.withValues(alpha: 0.8),
                     ),
                   ),
                 ],
@@ -440,7 +452,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
             ),
           ],
         ),
-      ),
+      )),
     );
   }
 

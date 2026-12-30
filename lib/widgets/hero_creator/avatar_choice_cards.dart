@@ -1,3 +1,4 @@
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../models.dart';
@@ -166,19 +167,19 @@ class HeroAvatarChoiceCard extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                       horizontal: 18, vertical: 8),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.deepSurface,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(icon,
-                          color: const Color(0xFF6B2FB3), size: 20),
+                          color: AppColors.gold, size: 20),
                       const SizedBox(width: 8),
                       Text(
                         'Tap to start',
                         style: GoogleFonts.fredoka(
-                          color: const Color(0xFF6B2FB3),
+                          color: AppColors.gold,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
                         ),

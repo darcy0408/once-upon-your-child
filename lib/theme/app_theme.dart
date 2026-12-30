@@ -27,6 +27,13 @@ class AppColors {
   /// AppCard.
   static const hintOnDark = Colors.white70;
 
+  /// Soft lilac ink for dark backgrounds, where pure white is not wanted.
+  static const lilacOnDark = Color(0xFFEBD9F7);
+
+  /// Deep purple for surfaces that do not follow a band's card colour.
+  /// Nothing in the app opens on a white or cream surface.
+  static const deepSurface = Color(0xFF2A1450);
+
   // Accent colors
   static const gold = Color(0xFFFFD54F); // Gold for selections/highlights
   static const goldLight = Color(0xFFFFE082); // Light gold for glows
@@ -185,22 +192,86 @@ class AppTheme {
     final band = ageBand ?? explorerTheme;
     final effectivePrimary = primaryColor ?? band.primary;
     final effectiveAccent = accentColor ?? band.accent;
-    final surface = band.surface;
-    final error = AppColors.error;
+    final surface = band.darkSurface;
+    final ink = band.darkInk;
+    final link = band.accentLight;
 
     final base = ThemeData.light();
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: effectiveAccent,
+      brightness: Brightness.dark,
+      primary: effectivePrimary,
+      onPrimary: Colors.white,
+      secondary: effectiveAccent,
+      surface: surface,
+      onSurface: ink,
+    ).copyWith(
+      onSurfaceVariant: ink,
+      surfaceTint: Colors.transparent,
+      surfaceContainerLowest: surface,
+      surfaceContainerLow: surface,
+      surfaceContainer: surface,
+      surfaceContainerHigh: surface,
+      surfaceContainerHighest: surface,
+      outline: ink.withValues(alpha: 0.6),
+      outlineVariant: ink.withValues(alpha: 0.25),
+    );
+    // Every surface the theme paints is dark, so the default ink is the
+    // band's on-dark ink. Without this, text with no explicit colour (typed
+    // text in fields, dropdown values, picker labels, plain Text in sheets)
+    // rendered near-black on the dark surfaces. Light surfaces opt back into
+    // dark ink through [onLightSurface].
+    final textTheme = band
+        .buildUITextTheme(base.textTheme)
+        .apply(bodyColor: ink, displayColor: ink);
+    WidgetStateProperty<Color?> whenSelected(Color color) =>
+        WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) &&
+                  !states.contains(WidgetState.disabled)
+              ? color
+              : null,
+        );
     return base.copyWith(
       scaffoldBackgroundColor: band.gradientStart,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: effectiveAccent,
-        primary: effectivePrimary,
-        secondary: effectiveAccent,
-        surface: surface,
-        error: error,
+      canvasColor: surface,
+      colorScheme: colorScheme,
+      textTheme: textTheme,
+      iconTheme: IconThemeData(color: ink),
+      dividerTheme: DividerThemeData(color: ink.withValues(alpha: 0.25)),
+      dialogTheme: DialogThemeData(
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        iconColor: AppColors.gold,
+        titleTextStyle:
+            textTheme.titleLarge?.copyWith(color: AppColors.gold),
+        contentTextStyle: textTheme.bodyMedium?.copyWith(color: ink),
       ),
-      textTheme: band.buildUITextTheme(base.textTheme),
-      cardTheme: CardThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
+        modalBackgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+      ),
+      popupMenuTheme: PopupMenuThemeData(
         color: surface,
+        surfaceTintColor: Colors.transparent,
+        // Explicit, so a menu opened from a light card keeps its light ink.
+        textStyle: textTheme.labelLarge?.copyWith(color: ink),
+        labelTextStyle:
+            WidgetStatePropertyAll(textTheme.labelLarge?.copyWith(color: ink)),
+      ),
+      sliderTheme: SliderThemeData(activeTrackColor: link, thumbColor: link),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: whenSelected(link),
+        checkColor: WidgetStatePropertyAll(surface),
+      ),
+      radioTheme: RadioThemeData(fillColor: whenSelected(link)),
+      switchTheme: SwitchThemeData(
+        thumbColor: whenSelected(surface),
+        trackColor: whenSelected(link),
+      ),
+      textSelectionTheme: TextSelectionThemeData(cursorColor: ink),
+      cardTheme: CardThemeData(
+        color: band.cardColor,
         elevation: 4,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(
@@ -233,24 +304,34 @@ class AppTheme {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          foregroundColor: effectivePrimary,
+          foregroundColor: link,
           textStyle: const TextStyle(fontWeight: FontWeight.w600),
         ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: link),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
+        hintStyle: TextStyle(color: ink.withValues(alpha: 0.8)),
+        labelStyle: TextStyle(color: ink),
+        floatingLabelStyle: TextStyle(color: ink),
         contentPadding: EdgeInsets.symmetric(
           horizontal: AppSpacing.md * band.spacingScale,
           vertical: AppSpacing.sm * band.spacingScale,
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(band.buttonRadiusBase),
-          borderSide: BorderSide(color: effectivePrimary.withAlpha(77)),
+          borderSide: BorderSide(color: ink.withValues(alpha: 0.5)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(band.buttonRadiusBase),
+          borderSide: BorderSide(color: ink.withValues(alpha: 0.5)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(band.buttonRadiusBase),
-          borderSide: BorderSide(color: effectivePrimary, width: 2),
+          borderSide: BorderSide(color: link, width: 2),
         ),
       ),
       appBarTheme: AppBarTheme(
@@ -272,9 +353,63 @@ class AppTheme {
         ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: effectivePrimary,
+        color: band.primaryLight,
       ),
       extensions: [band],
     );
   }
+
+  /// [theme] adjusted for a subtree that sits on a light surface (the parchment
+  /// reader page), where the app's on-dark component colours would disappear.
+  static ThemeData onLightSurface(ThemeData theme, AgeBandThemeData band) {
+    final scheme = ColorScheme.fromSeed(
+      seedColor: band.accent,
+      primary: band.primary,
+      secondary: band.accent,
+      surface: band.surface,
+      error: AppColors.error,
+    );
+    return theme.copyWith(
+      colorScheme: scheme,
+      textTheme: theme.textTheme.apply(
+        bodyColor: Colors.black87,
+        displayColor: Colors.black87,
+      ),
+      iconTheme: const IconThemeData(color: Colors.black87),
+      dividerTheme: const DividerThemeData(),
+      sliderTheme: const SliderThemeData(),
+      checkboxTheme: const CheckboxThemeData(),
+      radioTheme: const RadioThemeData(),
+      switchTheme: const SwitchThemeData(),
+      textSelectionTheme: const TextSelectionThemeData(),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: band.primary,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        ),
+      ),
+      outlinedButtonTheme: const OutlinedButtonThemeData(),
+      progressIndicatorTheme:
+          ProgressIndicatorThemeData(color: band.primary),
+    );
+  }
+}
+
+/// The dark surface, and its ink, for anything that is not the scaffold.
+extension DarkSurfaceInk on AgeBandThemeData {
+  /// Whether the band's own card colour is dark.
+  bool get hasDarkCard => cardColor.computeLuminance() < 0.2;
+
+  /// The band's card colour where it is dark, else [AppColors.deepSurface].
+  Color get darkSurface => hasDarkCard ? cardColor : AppColors.deepSurface;
+
+  /// Ink for [darkSurface].
+  Color get darkInk => hasDarkCard ? onCard : AppColors.lilacOnDark;
+}
+
+/// On-dark ink that is never pure white.
+extension QuietOnDarkInk on AgeBandThemeData {
+  Color get quietOnDark => textOnDark == const Color(0xFFFFFFFF)
+      ? AppColors.lilacOnDark
+      : textOnDark;
 }

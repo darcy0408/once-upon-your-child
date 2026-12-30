@@ -54,10 +54,10 @@ class StorybookProgressIndicator extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.1),
+        color: AppColors.lilacOnDark.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppColors.primary.withValues(alpha: 0.3),
+          color: AppColors.lilacOnDark.withValues(alpha: 0.4),
           width: 1.5,
         ),
       ),
@@ -69,7 +69,7 @@ class StorybookProgressIndicator extends StatelessWidget {
             Icon(
               Icons.auto_stories,
               size: 14,
-              color: AppColors.primary.withValues(alpha: 0.7),
+              color: AppColors.lilacOnDark,
             ),
             const SizedBox(width: 6),
             Text(
@@ -77,7 +77,7 @@ class StorybookProgressIndicator extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
-                color: AppColors.primary,
+                color: AppColors.lilacOnDark,
               ),
             ),
           ] else ...[
@@ -109,7 +109,7 @@ class StorybookProgressIndicator extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: AppColors.lilacOnDark,
                 ),
               ),
             ),
@@ -162,13 +162,13 @@ class _PageIcon extends StatelessWidget {
       fillColor = AppColors.gold;
       borderColor = AppColors.gold;
     } else if (isCurrent) {
-      // Current page: purple fill
-      fillColor = AppColors.primary;
-      borderColor = AppColors.primary;
+      // Current page: lilac fill (this chip always sits on a dark bar)
+      fillColor = AppColors.lilacOnDark;
+      borderColor = AppColors.lilacOnDark;
     } else {
-      // Future pages: light/empty
-      fillColor = Colors.white;
-      borderColor = AppColors.primary.withValues(alpha: 0.3);
+      // Future pages: empty outline
+      fillColor = Colors.transparent;
+      borderColor = AppColors.lilacOnDark.withValues(alpha: 0.55);
     }
 
     return Container(

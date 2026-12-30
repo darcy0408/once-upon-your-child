@@ -76,6 +76,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   style: const TextStyle(color: Colors.white, fontSize: 20),
                   decoration: InputDecoration(
                     labelText: 'Answer',
+                    labelStyle: TextStyle(color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
+                    floatingLabelStyle:
+                        TextStyle(color: AppColors.lilacOnDark.withValues(alpha: 0.85)),
                     hintText: '?',
                     hintStyle: const TextStyle(color: AppColors.hintOnDark),
                     errorText: error,
@@ -158,7 +161,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       style: TextStyle(
                           fontFamily: band.uiFontFamily,
                           fontSize: 13,
-                          color: Colors.grey)),
+                          color: band.onCard.withValues(alpha: 0.8))),
                   trailing:
                       const Icon(Icons.chevron_right, color: Color(0xFFD4A0FF)),
                   onTap: _unlockParentSettings,
@@ -168,7 +171,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.dashboard_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: Text(
                       isMature ? 'Activity Dashboard' : 'Parent Dashboard',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -187,7 +190,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.calendar_view_week_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: const Text('Weekly Recap',
                       style: TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(isMature
@@ -205,7 +208,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               AppCard(
                 child: ListTile(
                   leading: const Icon(Icons.people_rounded,
-                      color: AppColors.primary),
+                      color: AppColors.gold),
                   title: Text(
                       isMature ? 'Manage Profiles' : 'Manage Child Profiles',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -252,9 +255,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           children: [
             const Text('Text Size', style: TextStyle(fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Make in-app text bigger or smaller',
-              style: TextStyle(fontSize: 13, color: Colors.grey),
+              style: TextStyle(
+                  fontSize: 13,
+                  color: (Theme.of(context).extension<AgeBandThemeData>() ??
+                          explorerTheme)
+                      .onCard
+                      .withValues(alpha: 0.8)),
             ),
             Row(
               children: [
@@ -292,7 +300,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppCard(
       child: ListTile(
         leading: const Icon(Icons.workspace_premium_rounded,
-            color: AppColors.primary),
+            color: AppColors.gold),
         title: const Text('Premium Subscription',
             style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: const Text('Manage your plan, billing and receipts'),
@@ -310,7 +318,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return AppCard(
       child: ListTile(
         leading:
-            const Icon(Icons.card_giftcard_rounded, color: AppColors.primary),
+            const Icon(Icons.card_giftcard_rounded, color: AppColors.gold),
         title: const Text('Redeem a gift code',
             style: TextStyle(fontWeight: FontWeight.w600)),
         subtitle: const Text('Got Premium as a gift? Enter your code here'),
@@ -476,6 +484,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           spacing: AppSpacing.sm,
           children: [
             TextButton(
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context)
+                      .extension<AgeBandThemeData>()
+                      ?.quietOnDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -486,6 +498,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               child: const Text('Privacy Policy'),
             ),
             TextButton(
+              style: TextButton.styleFrom(
+                  foregroundColor: Theme.of(context)
+                      .extension<AgeBandThemeData>()
+                      ?.quietOnDark),
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(

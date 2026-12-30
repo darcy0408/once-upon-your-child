@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs
 
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'dart:math' as math;
@@ -143,14 +144,14 @@ class _MagicalAvatarState extends State<MagicalAvatar>
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (frame == null) {
             return Container(
-              color: Colors.grey[200],
+              color: AppColors.deepSurface,
               child: Center(
                 child: SizedBox(
                   width: widget.size * 0.25,
                   height: widget.size * 0.25,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.grey[400],
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
               ),
@@ -181,12 +182,12 @@ class _MagicalAvatarState extends State<MagicalAvatar>
   /// Default placeholder when avatar is unavailable
   Widget _buildDefaultPlaceholder() {
     return Container(
-      color: Colors.grey[200],
+      color: AppColors.deepSurface,
       child: Center(
         child: Icon(
           Icons.person,
           size: widget.size * 0.4,
-          color: Colors.grey[400],
+          color: AppColors.lilacOnDark,
         ),
       ),
     );
@@ -322,9 +323,9 @@ class _MagicalAvatarLoadingState extends State<MagicalAvatarLoading>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Colors.grey[300]!,
-                      Colors.grey[100]!,
-                      Colors.grey[300]!,
+                      AppColors.deepSurface,
+                      const Color(0xFF3A2363),
+                      AppColors.deepSurface,
                     ],
                     stops: [
                       math.max(0.0, _shimmerAnimation.value - 0.3),
@@ -337,7 +338,7 @@ class _MagicalAvatarLoadingState extends State<MagicalAvatarLoading>
                   child: Icon(
                     Icons.refresh,
                     size: widget.size * 0.3,
-                    color: Colors.grey[400],
+                    color: AppColors.lilacOnDark,
                   ),
                 ),
               );

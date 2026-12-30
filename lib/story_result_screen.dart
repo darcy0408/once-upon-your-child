@@ -1544,18 +1544,18 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     return Container(
       height: 150,
       decoration: BoxDecoration(
-        color: Colors.grey[200],
+        color: AppColors.deepSurface,
         borderRadius: BorderRadius.circular(16),
       ),
       child: const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.image_not_supported, size: 48, color: Colors.grey),
+            Icon(Icons.image_not_supported, size: 48, color: AppColors.lilacOnDark),
             SizedBox(height: 8),
             Text(
               'Image unavailable',
-              style: TextStyle(color: Colors.grey, fontSize: 14),
+              style: TextStyle(color: AppColors.lilacOnDark, fontSize: 14),
             ),
           ],
         ),
@@ -2481,7 +2481,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
               onTap: () => _showIllustrationUnlockSheet(context),
               child: Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3EEFB),
+                  color: AppColors.deepSurface,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: lavender.withValues(alpha: 0.4),
@@ -2508,7 +2508,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                             style: const TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: lavender,
+                              color: AppColors.gold,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -2517,7 +2517,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                             'page with Premium.',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF6B5CA5),
+                              color: AppColors.lilacOnDark,
                             ),
                           ),
                         ],
@@ -2544,7 +2544,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     IconButton(
                       tooltip: 'Dismiss',
                       icon: Icon(Icons.close,
-                          size: 18, color: lavender.withValues(alpha: 0.6)),
+                          size: 18, color: AppColors.lilacOnDark),
                       onPressed: () => setState(() {
                         _quotaBannerDismissed = true;
                       }),
@@ -2566,7 +2566,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       isScrollControlled: true,
       builder: (_) => Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.deepSurface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 32),
@@ -2578,7 +2578,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
               height: 4,
               margin: const EdgeInsets.only(bottom: 20),
               decoration: BoxDecoration(
-                color: Colors.grey[300],
+                color: AppColors.lilacOnDark.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -2586,14 +2586,17 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             const SizedBox(height: 12),
             const Text(
               'See This Scene Come Alive',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.gold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               'Unlock illustrations on every page, plus premium narration.',
               style:
-                  TextStyle(fontSize: 14, color: Colors.grey[600], height: 1.5),
+                  const TextStyle(fontSize: 14, color: AppColors.lilacOnDark, height: 1.5),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -2607,7 +2610,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF7E57C2),
+                color: AppColors.gold,
               ),
               textAlign: TextAlign.center,
             ),
@@ -2615,15 +2618,17 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.amber[50],
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber[200]!),
+                border: Border.all(color: AppColors.gold),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('Premium unlocks:',
-                      style: TextStyle(fontWeight: FontWeight.bold)),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.gold)),
                   const SizedBox(height: 8),
                   for (final f in [
                     '🖼️  Illustrations on every page',
@@ -2633,7 +2638,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                   ])
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(f, style: const TextStyle(fontSize: 13)),
+                      child: Text(f,
+                          style: const TextStyle(
+                              fontSize: 13, color: AppColors.lilacOnDark)),
                     ),
                 ],
               ),
@@ -2676,8 +2683,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('Maybe later',
-                  style: TextStyle(color: Colors.grey[500])),
+              child: const Text('Maybe later',
+                  style: TextStyle(color: AppColors.lilacOnDark)),
             ),
           ],
         ),
@@ -3534,7 +3541,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     return IconButton(
       tooltip: label,
       iconSize: 36,
-      icon: Icon(icon, color: AppColors.primary),
+      icon: Icon(icon, color: AppColors.gold),
       onPressed: () => _toggleNarration(text),
     );
   }
@@ -3809,7 +3816,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     fontSize: (isSprout ? 13 : 15) * _textScale,
                     fontWeight: FontWeight.w600,
                     color:
-                        _highContrastMode ? Colors.white70 : Colors.grey[600],
+                        _highContrastMode ? Colors.white70 : Colors.grey[700],
                   ),
                 ),
                 SizedBox(height: isSprout ? 4 : 8),
@@ -3863,7 +3870,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     fontSize: 16 * _textScale,
                     fontWeight: FontWeight.w600,
                     color:
-                        _highContrastMode ? Colors.white70 : Colors.grey[600],
+                        _highContrastMode ? Colors.white70 : Colors.grey[700],
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -4095,10 +4102,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
     final hook = widget.sagaNextHook?.trim();
     if (hook == null || hook.isEmpty) return const [];
 
-    final accent = _highContrastMode ? Colors.white : band.accent;
-    // The card sits on the band's light cream `surface`, so text uses the
-    // on-light color (in high-contrast mode the card goes dark → white text).
-    final onSurface = _highContrastMode ? Colors.white : band.textOnLight;
+    final accent = _highContrastMode ? Colors.white : band.accentLight;
+    // A dark card with its own ink (high-contrast mode keeps white text).
+    final onSurface = _highContrastMode ? Colors.white : band.darkInk;
 
     return [
       const SizedBox(height: 28),
@@ -4106,7 +4112,9 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         decoration: BoxDecoration(
-          color: band.surface.withValues(alpha: _highContrastMode ? 0.15 : 0.9),
+          color: _highContrastMode
+              ? band.surface.withValues(alpha: 0.15)
+              : band.darkSurface,
           borderRadius: BorderRadius.circular(band.cardRadiusBase),
           border: Border.all(color: accent.withValues(alpha: 0.4), width: 1.5),
         ),
@@ -4130,7 +4138,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 fontWeight: FontWeight.w600,
                 height: 1.35,
                 fontStyle: FontStyle.italic,
-                color: _highContrastMode ? Colors.white : band.textOnLight,
+                color: onSurface,
               ),
             ),
             const SizedBox(height: 16),
@@ -4139,7 +4147,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
               style: GoogleFonts.quicksand(
                 fontSize: 13 * _textScale,
                 fontWeight: FontWeight.w500,
-                color: onSurface.withValues(alpha: 0.75),
+                color: onSurface,
               ),
             ),
             const SizedBox(height: 10),
@@ -4202,6 +4210,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         focusValue: focus,
         band: disclosureBand,
         heroName: widget.characterName,
+        // The End page is parchment except in high-contrast (black) mode.
+        onParchment: !_highContrastMode,
       ),
     ];
   }
@@ -4482,7 +4492,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.deepSurface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
@@ -4496,36 +4506,40 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 fontFamily: 'Quicksand',
-                color: AppColors.primary,
+                color: AppColors.gold,
               ),
             ),
             const SizedBox(height: 24),
             Row(
               children: [
-                const Icon(Icons.text_fields, color: Colors.black54),
+                const Icon(Icons.text_fields, color: AppColors.lilacOnDark),
                 const SizedBox(width: 16),
                 const Text('Text Size',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+                    style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.lilacOnDark)),
                 const Spacer(),
                 IconButton(
                   onPressed: () =>
                       setState(() => _textScale = max(0.8, _textScale - 0.1)),
                   tooltip: 'Decrease Text Size',
                   icon: const Icon(Icons.remove_circle_outline),
-                  color: AppColors.primary,
+                  color: AppColors.gold,
                 ),
                 Text(
                   '${(_textScale * 100).round()}%',
                   style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                      color: AppColors.lilacOnDark),
                 ),
                 IconButton(
                   onPressed: () =>
                       setState(() => _textScale = min(2.0, _textScale + 0.1)),
                   tooltip: 'Increase Text Size',
                   icon: const Icon(Icons.add_circle_outline),
-                  color: AppColors.primary,
+                  color: AppColors.gold,
                 ),
               ],
             ),
@@ -4534,9 +4548,8 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
               contentPadding: EdgeInsets.zero,
               title: const Text('High Contrast Mode',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
-              secondary: const Icon(Icons.contrast, color: Colors.black54),
+              secondary: const Icon(Icons.contrast, color: AppColors.lilacOnDark),
               value: _highContrastMode,
-              activeThumbColor: AppColors.primary,
               onChanged: (value) => setState(() {
                 _highContrastMode = value;
               }),
@@ -4554,7 +4567,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       backgroundColor: Colors.transparent,
       builder: (context) => Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
+          color: AppColors.deepSurface,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         padding: const EdgeInsets.all(24),
@@ -4565,7 +4578,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             Row(
               children: [
                 const Icon(Icons.history_edu,
-                    color: AppColors.primary, size: 28),
+                    color: AppColors.gold, size: 28),
                 const SizedBox(width: 12),
                 const Text(
                   'Adventure Log',
@@ -4573,7 +4586,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                     fontSize: 24,
                     fontWeight: FontWeight.bold,
                     fontFamily: 'Quicksand',
-                    color: AppColors.primary,
+                    color: AppColors.gold,
                   ),
                 ),
               ],
@@ -4584,7 +4597,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                 padding: EdgeInsets.symmetric(vertical: 20),
                 child: Text(
                   'No choices recorded for this adventure.',
-                  style: TextStyle(fontSize: 16, color: Colors.grey),
+                  style: TextStyle(fontSize: 16, color: AppColors.lilacOnDark),
                 ),
               )
             else
@@ -4611,7 +4624,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                 '${index + 1}',
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
+                                  color: AppColors.gold,
                                   fontSize: 12,
                                 ),
                               ),
@@ -4626,7 +4639,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                   'Choice ${index + 1}',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Colors.grey[600],
+                                    color: AppColors.lilacOnDark,
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
@@ -4635,7 +4648,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                   widget.choicesMade![index],
                                   style: const TextStyle(
                                     fontSize: 16,
-                                    color: AppColors.textDark,
+                                    color: AppColors.lilacOnDark,
                                   ),
                                 ),
                               ],
@@ -5253,7 +5266,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                               decoration: BoxDecoration(
                                                 color: _highContrastMode
                                                     ? Colors.grey[900]
-                                                    : Colors.grey[50],
+                                                    : AppColors.deepSurface,
                                                 borderRadius:
                                                     const BorderRadius.vertical(
                                                         bottom: Radius.circular(
@@ -5262,7 +5275,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                                   top: BorderSide(
                                                     color: _highContrastMode
                                                         ? Colors.grey[800]!
-                                                        : Colors.grey[200]!,
+                                                        : AppColors.lilacOnDark.withValues(alpha: 0.25),
                                                   ),
                                                 ),
                                               ),
@@ -5290,7 +5303,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                                           icon: const Icon(Icons
                                                               .arrow_back_rounded),
                                                           color:
-                                                              AppColors.primary,
+                                                              AppColors.gold,
                                                         ),
                                                         // The "Page N of M" text
                                                         // now lives in the bottom
@@ -5308,7 +5321,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
                                                           icon: const Icon(Icons
                                                               .arrow_forward_rounded),
                                                           color:
-                                                              AppColors.primary,
+                                                              AppColors.gold,
                                                         ),
                                                       ],
                                                     ),
@@ -5686,7 +5699,7 @@ class _PostStoryActionBar extends StatelessWidget {
                 child: Text(
                   'Start Fresh',
                   style: TextStyle(
-                    color: Colors.white38,
+                    color: band.quietOnDark,
                     fontSize: 12,
                     fontFamily: band.uiFontFamily,
                   ),
@@ -6002,7 +6015,6 @@ class _ReportReasonDialogState extends State<_ReportReasonDialog> {
             autofocus: true,
             decoration: const InputDecoration(
               hintText: 'Optional: add details',
-              border: OutlineInputBorder(),
             ),
           ),
         ],
@@ -6100,8 +6112,6 @@ class _ColoringSettingsDialogState extends State<ColoringSettingsDialog> {
               decoration: InputDecoration(
                 border:
                     OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                filled: true,
-                fillColor: Colors.grey.shade100,
               ),
               items: therapeuticFocusOptions
                   .map(
@@ -6125,7 +6135,7 @@ class _ColoringSettingsDialogState extends State<ColoringSettingsDialog> {
                   : 'We\'ll weave in themes about $_selectedTherapeuticFocus.',
               style: TextStyle(
                 fontSize: 12,
-                color: Colors.grey.shade600,
+                color: Theme.of(context).colorScheme.onSurface,
                 fontStyle: FontStyle.italic,
               ),
             ),
@@ -6197,7 +6207,7 @@ class ColoringGenerationDialog extends StatelessWidget {
           const SizedBox(height: 12),
           const Text(
             'This usually takes 30-60 seconds. We\'ll let you know as soon as they\'re ready!',
-            style: TextStyle(fontSize: 13, color: Colors.black87),
+            style: TextStyle(fontSize: 13),
           ),
           if (therapeuticFocus != null && therapeuticFocus!.isNotEmpty) ...[
             const SizedBox(height: 12),

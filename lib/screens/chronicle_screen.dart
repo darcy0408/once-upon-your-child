@@ -8,7 +8,9 @@ import '../models/local/chapter_memory_local.dart';
 import '../models/local/chronicle_local.dart';
 import '../pick_a_path_adventure_screen.dart';
 import '../services/chronicle_service.dart';
+import '../theme/age_band_theme.dart';
 import '../theme/app_theme.dart';
+import '../widgets/app_card.dart';
 import '../widgets/app_button.dart';
 
 /// Displays one Living Story Chronicle: the chapter log and a "Start Next Chapter" button.
@@ -152,9 +154,14 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
     );
   }
 
+  AgeBandThemeData get _band =>
+      Theme.of(context).extension<AgeBandThemeData>() ?? explorerTheme;
+
   Widget _buildHeader() {
     return Card(
-      child: Padding(
+      color: _band.cardColor,
+      child: CardInk(
+          child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +176,7 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
             const SizedBox(height: 4),
             Text(
               _chapterCountLabel,
-              style: TextStyle(color: Colors.grey[600]),
+              style: TextStyle(color: _band.onCard.withValues(alpha: 0.8)),
             ),
             if (_chronicle.lastChapterEnding != null) ...[
               const SizedBox(height: 8),
@@ -183,7 +190,7 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
             ],
           ],
         ),
-      ),
+      )),
     );
   }
 
@@ -369,7 +376,9 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
     final bullets = _decodeStringList(mem.summaryBulletsJson);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      child: ExpansionTile(
+      color: _band.cardColor,
+      child: CardInk(
+          child: ExpansionTile(
         title: Text(
           'Chapter ${mem.chapterNumber}',
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -391,8 +400,7 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
                 if (mem.choiceMadeToStartChapter != null) ...[
                   Text(
                     'Started with: "${mem.choiceMadeToStartChapter}"',
-                    style: TextStyle(
-                        color: Colors.deepPurple[700], fontSize: 13),
+                    style: TextStyle(color: _band.onCard, fontSize: 13),
                   ),
                   const SizedBox(height: 8),
                 ],
@@ -414,7 +422,7 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
                   Text(
                     'Growth: ${mem.characterGrowthNote}',
                     style: TextStyle(
-                        color: Colors.green[700],
+                        color: _band.onCard,
                         fontSize: 13,
                         fontStyle: FontStyle.italic),
                   ),
@@ -423,7 +431,7 @@ class _ChronicleScreenState extends State<ChronicleScreen> {
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 

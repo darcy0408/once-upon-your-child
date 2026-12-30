@@ -153,6 +153,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Pet Name',
                     hintText: 'e.g. Fluffy',
+                    filled: false,
                   ),
                   onChanged: (v) => setState(() {}),
                 ),
@@ -165,13 +166,16 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                   onChanged: (v) {
                     if (v != null) setState(() => species = v);
                   },
-                  decoration: const InputDecoration(labelText: 'Species'),
+                  style: _fieldItemStyle(context),
+                  decoration: const InputDecoration(
+                      labelText: 'Species', filled: false),
                 ),
                 const SizedBox(height: 16),
                 TextField(
                   decoration: const InputDecoration(
                     labelText: 'Personality',
                     hintText: 'e.g. Playful and curious',
+                    filled: false,
                   ),
                   onChanged: (v) => personality = v,
                 ),
@@ -216,6 +220,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
           decoration: const InputDecoration(
             labelText: 'Name',
             hintText: 'e.g. Alex',
+            filled: false,
           ),
           autofocus: true,
         ),
@@ -239,6 +244,12 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
       ),
     );
   }
+
+  /// Soft ink for the dropdowns on the dark cards.
+  TextStyle? _fieldItemStyle(BuildContext context) => Theme.of(context)
+      .textTheme
+      .titleMedium
+      ?.copyWith(color: AppColors.lilacOnDark);
 
   String _getEmojiForSpecies(String? species) {
     switch (species) {
@@ -302,7 +313,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
             children: [
               // Name
               Card(
-                color: AppColors.surface,
+                color: AppColors.deepSurface,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
@@ -312,7 +323,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                         'Character Name',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
+                              color: AppColors.lilacOnDark,
                             ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -322,6 +333,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                           labelText: 'Character Name',
                           hintText: 'Enter name',
                           prefixIcon: Icon(Icons.person),
+                          filled: false,
                         ),
                       ),
                     ],
@@ -332,7 +344,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
 
               // Age and Gender
               Card(
-                color: AppColors.surface,
+                color: AppColors.deepSurface,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Row(
@@ -345,7 +357,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               'Age',
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textDark,
+                                    color: AppColors.lilacOnDark,
                                   ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
@@ -360,8 +372,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               onChanged: (v) {
                                 if (v != null) setState(() => _age = v);
                               },
+                              style: _fieldItemStyle(context),
                               decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.cake),
+                                filled: false,
                               ),
                             ),
                           ],
@@ -376,7 +390,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               'Gender',
                               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.bold,
-                                    color: AppColors.textDark,
+                                    color: AppColors.lilacOnDark,
                                   ),
                             ),
                             const SizedBox(height: AppSpacing.sm),
@@ -391,8 +405,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                               onChanged: (v) {
                                 if (v != null) setState(() => _gender = v);
                               },
+                              style: _fieldItemStyle(context),
                               decoration: const InputDecoration(
                                 prefixIcon: Icon(Icons.person_outline),
+                                filled: false,
                               ),
                             ),
                           ],
@@ -406,7 +422,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
 
               // Role/Archetype
               Card(
-                color: AppColors.surface,
+                color: AppColors.deepSurface,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
@@ -416,7 +432,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                         'Role/Archetype',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.bold,
-                              color: AppColors.textDark,
+                              color: AppColors.lilacOnDark,
                             ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -433,8 +449,10 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                         onChanged: (v) {
                           if (v != null) setState(() => _role = v);
                         },
+                        style: _fieldItemStyle(context),
                         decoration: const InputDecoration(
                           prefixIcon: Icon(Icons.star),
+                          filled: false,
                         ),
                       ),
                     ],
@@ -445,7 +463,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
 
               // Pets
               Card(
-                color: AppColors.surface,
+                color: AppColors.deepSurface,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
@@ -458,7 +476,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                             'Pets',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textDark,
+                                  color: AppColors.lilacOnDark,
                                 ),
                           ),
                           TextButton.icon(
@@ -474,7 +492,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                           child: Text(
                             'No pets added',
                             style: TextStyle(
-                              color: AppColors.textDark,
+                              color: AppColors.lilacOnDark,
                               fontStyle: FontStyle.italic,
                             ),
                           ),
@@ -501,7 +519,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
 
               // Friends/Siblings
               Card(
-                color: AppColors.surface,
+                color: AppColors.deepSurface,
                 child: Padding(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   child: Column(
@@ -514,7 +532,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                             'Friends & Siblings',
                             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.textDark,
+                                  color: AppColors.lilacOnDark,
                                 ),
                           ),
                           TextButton.icon(
@@ -530,7 +548,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
                           child: Text(
                             'No friends/siblings added',
                             style: TextStyle(
-                              color: AppColors.textDark,
+                              color: AppColors.lilacOnDark,
                               fontStyle: FontStyle.italic,
                             ),
                           ),

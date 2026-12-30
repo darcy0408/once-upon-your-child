@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs
 
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:crypto/crypto.dart';
@@ -589,13 +590,13 @@ class AvatarService {
           width: size,
           height: size,
           decoration: BoxDecoration(
-            color: Colors.grey[300],
+            color: AppColors.deepSurface,
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.person,
             size: size * 0.6,
-            color: Colors.grey[600],
+            color: AppColors.lilacOnDark,
           ),
         ),
       ),

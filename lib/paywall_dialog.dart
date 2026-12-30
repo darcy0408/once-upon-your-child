@@ -1,5 +1,6 @@
 // lib/paywall_dialog.dart
 
+import 'package:story_weaver_app/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'services/subscription_service.dart';
 import 'premium_upgrade_screen.dart';
@@ -59,17 +60,18 @@ class PaywallDialog {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.purple.shade50,
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.gold),
               ),
-              child: Column(
+              child: const Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.star, color: Colors.deepPurple),
-                      const SizedBox(width: 8),
-                      const Text(
+                      Icon(Icons.star, color: AppColors.gold),
+                      SizedBox(width: 8),
+                      Text(
                         'Upgrade to Premium',
                         style: TextStyle(
                           fontSize: 16,
@@ -78,8 +80,8 @@ class PaywallDialog {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  const Text('Get unlimited stories every day!'),
+                  SizedBox(height: 8),
+                  Text('Get unlimited stories every day!'),
                 ],
               ),
             ),
@@ -138,7 +140,7 @@ class PaywallDialog {
           children: [
             Icon(
               Icons.lock_outline,
-              color: Colors.deepPurple,
+              color: AppColors.gold,
               size: 28,
             ),
             const SizedBox(width: 8),
@@ -170,15 +172,15 @@ class PaywallDialog {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.purple.shade50,
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.deepPurple.shade200),
+                border: Border.all(color: AppColors.gold),
               ),
-              child: Row(
+              child: const Row(
                 children: [
-                  Icon(Icons.star, color: Colors.amber, size: 24),
-                  const SizedBox(width: 12),
-                  const Expanded(
+                  Icon(Icons.star, color: AppColors.gold, size: 24),
+                  SizedBox(width: 12),
+                  Expanded(
                     child: Text(
                       'Unlock with Premium or Family plan',
                       style: TextStyle(fontWeight: FontWeight.bold),
@@ -264,11 +266,9 @@ class PaywallDialog {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.amber.shade50, Colors.orange.shade50],
-                ),
+                color: AppColors.gold.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.amber.shade200),
+                border: Border.all(color: AppColors.gold),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

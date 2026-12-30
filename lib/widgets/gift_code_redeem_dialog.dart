@@ -116,7 +116,7 @@ class _GiftCodeRedeemDialogState extends State<_GiftCodeRedeemDialog> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               _error!,
-              style: const TextStyle(color: AppColors.error, fontSize: 13),
+              style: const TextStyle(color: Color(0xFFFF8A80), fontSize: 13),
             ),
           ],
         ],

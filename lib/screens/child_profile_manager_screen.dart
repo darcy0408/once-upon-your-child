@@ -273,7 +273,7 @@ class _ChildProfileManagerScreenState
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
             child:
-                const Text('Delete', style: TextStyle(color: Colors.red)),
+                const Text('Delete', style: TextStyle(color: Color(0xFFFF8A80))),
           ),
         ],
       ),
@@ -335,9 +335,10 @@ class _ChildProfileManagerScreenState
                           style: TextStyle(
                               color: Colors.white70, fontSize: 16)),
                       const SizedBox(height: 8),
-                      const Text('Tap + Add Profile to get started',
+                      Text('Tap + Add Profile to get started',
                           style: TextStyle(
-                              color: Colors.white38, fontSize: 13)),
+                              color: AppColors.lilacOnDark.withValues(alpha: 0.75),
+                              fontSize: 13)),
                     ],
                   ),
                 )

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:story_weaver_app/theme/age_band_theme.dart';
 import 'package:story_weaver_app/theme/app_theme.dart';
 
 /// Which side of a [StoryBookPage] carries the book binding.
@@ -214,7 +215,26 @@ class StoryBookPage extends StatelessWidget {
               // Main content.
               Padding(
                 padding: contentPadding ?? defaultPadding,
-                child: child,
+                // A light leaf keeps the light-surface component colours.
+                child: Theme(
+                  data: backgroundColor.computeLuminance() > 0.4
+                      ? AppTheme.onLightSurface(
+                          Theme.of(context),
+                          Theme.of(context).extension<AgeBandThemeData>() ??
+                              explorerTheme,
+                        )
+                      : Theme.of(context),
+                  // Theme alone does not reset the inherited text ink, which
+                  // is the app's light on-dark colour.
+                  child: DefaultTextStyle.merge(
+                    style: TextStyle(
+                      color: backgroundColor.computeLuminance() > 0.4
+                          ? Colors.black87
+                          : null,
+                    ),
+                    child: child,
+                  ),
+                ),
               ),
 
               // Second pass paper texture for warmth.
@@ -289,9 +309,8 @@ class StoryBookPage extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,
                         color: darkPage
-                            ? Colors.white.withValues(alpha: 0.45)
-                            : const Color(0xFF8C7240)
-                                .withValues(alpha: 0.7),
+                            ? AppColors.lilacOnDark.withValues(alpha: 0.6)
+                            : const Color(0xFF7A6236),
                       ),
                     ),
                   ),
