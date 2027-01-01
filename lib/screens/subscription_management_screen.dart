@@ -464,7 +464,13 @@ class _SubscriptionManagementScreenState
     final label =
         tier == SubscriptionTier.free ? 'Upgrade to Premium' : 'Upgrade to Family';
 
+    // Gold with dark ink: the theme's purple fill barely separated from the
+    // violet card behind it.
     return FilledButton(
+      style: FilledButton.styleFrom(
+        backgroundColor: AppColors.gold,
+        foregroundColor: AppColors.textDark,
+      ),
       onPressed: () => _openUpgradeScreen(),
       child: Text(label),
     );
@@ -569,7 +575,7 @@ class _SubscriptionManagementScreenState
                   Text(
                     _error!,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.red),
+                    style: const TextStyle(color: Color(0xFFFF8A80)),
                   ),
                 const SizedBox(height: 16),
                 ElevatedButton(

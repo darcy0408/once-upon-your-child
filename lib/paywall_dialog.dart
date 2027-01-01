@@ -305,13 +305,14 @@ class PaywallDialog {
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.amber.shade700,
+              foregroundColor: AppColors.textDark,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
             child: const Text(
               'Bring the whole family! 👨‍👩‍👧‍👦',
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.textDark),
             ),
           ),
         ],

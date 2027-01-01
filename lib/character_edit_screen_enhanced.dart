@@ -7,6 +7,7 @@ import 'emotion_picker_widget.dart';
 import 'enhanced_character_avatar.dart';
 import 'config/environment.dart';
 import 'services/api_service_manager.dart';
+import 'theme/app_theme.dart';
 
 class CharacterEditScreenEnhanced extends StatefulWidget {
   final Character character;
@@ -86,7 +87,7 @@ class _CharacterEditScreenEnhancedState extends State<CharacterEditScreenEnhance
   Future<void> _updateCharacter() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in all required fields'), backgroundColor: Colors.orange),
+        const SnackBar(content: Text('Please fill in all required fields'), backgroundColor: AppColors.warningDeep),
       );
       return;
     }
@@ -133,7 +134,7 @@ class _CharacterEditScreenEnhancedState extends State<CharacterEditScreenEnhance
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${_nameController.text.trim()} updated successfully!'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.successDeep,
           ),
         );
         Navigator.of(context).pop(true);
@@ -141,14 +142,14 @@ class _CharacterEditScreenEnhancedState extends State<CharacterEditScreenEnhance
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to update character. Server error: ${resp.statusCode}'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text('An error occurred: $e'), backgroundColor: AppColors.errorDeep),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -216,7 +217,7 @@ class _CharacterEditScreenEnhancedState extends State<CharacterEditScreenEnhance
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Character deleted'),
-            backgroundColor: Colors.orange,
+            backgroundColor: AppColors.warningDeep,
           ),
         );
         Navigator.of(context).pop(true);
@@ -224,14 +225,14 @@ class _CharacterEditScreenEnhancedState extends State<CharacterEditScreenEnhance
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Failed to delete character'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.errorDeep),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

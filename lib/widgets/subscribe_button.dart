@@ -103,7 +103,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text('Payment error: $_error'),
-              backgroundColor: AppColors.error,
+              backgroundColor: AppColors.errorDeep,
             ),
           );
           break;
@@ -114,7 +114,7 @@ class _SubscribeButtonState extends State<SubscribeButton> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Payment error: $_error'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }

@@ -503,7 +503,7 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
               : "We couldn't read that photo. Please try a different one — a "
                   'regular photo from your camera or gallery works best.',
         ),
-        backgroundColor: const Color(0xFFFF6B6B),
+        backgroundColor: AppColors.errorDeep,
         behavior: SnackBarBehavior.floating,
       ));
       return;
@@ -571,7 +571,7 @@ class _CustomAvatarScreenState extends State<CustomAvatarScreen>
             content: Text(
               'Go back and give your hero a name first!',
             ),
-            backgroundColor: Color(0xFFFF6B6B),
+            backgroundColor: AppColors.errorDeep,
             behavior: SnackBarBehavior.floating,
           ),
         );

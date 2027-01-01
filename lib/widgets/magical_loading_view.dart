@@ -786,7 +786,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                 style: TextStyle(
                   fontSize: _elapsedSeconds >= 90 ? 12 : 11,
                   color:
-                      _elapsedSeconds >= 90 ? AppColors.gold : Colors.white38,
+                      _elapsedSeconds >= 90 ? AppColors.gold : Colors.white70,
                   fontStyle: _elapsedSeconds >= 90
                       ? FontStyle.italic
                       : FontStyle.normal,
@@ -892,7 +892,7 @@ class _MagicalLoadingViewState extends State<MagicalLoadingView>
                             ? AppColors.gold
                             : done
                                 ? Colors.white.withValues(alpha: 0.7)
-                                : Colors.white.withValues(alpha: 0.35),
+                                : Colors.white.withValues(alpha: 0.6),
                         fontWeight:
                             active ? FontWeight.bold : FontWeight.normal,
                       ),

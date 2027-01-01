@@ -1130,7 +1130,7 @@ class _ParentalConsentScreenState extends State<ParentalConsentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Could not save consent. Please try again.'),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
     }
@@ -1170,7 +1170,7 @@ class _ParentalConsentScreenState extends State<ParentalConsentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter a valid parent/guardian email.'),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
       return;
@@ -1190,7 +1190,7 @@ class _ParentalConsentScreenState extends State<ParentalConsentScreen> {
           const SnackBar(
             content: Text(
                 'Could not send the verification email. Please try again.'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
         return;
@@ -1209,7 +1209,7 @@ class _ParentalConsentScreenState extends State<ParentalConsentScreen> {
         const SnackBar(
           content:
               Text('Could not send the verification email. Please try again.'),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
     }

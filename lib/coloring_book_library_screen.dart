@@ -71,7 +71,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Coloring page deleted'),
-            backgroundColor: Colors.orange,
+            backgroundColor: AppColors.warningDeep,
           ),
         );
       }
@@ -175,7 +175,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Downloaded to: $filePath'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.successDeep,
             duration: const Duration(seconds: 3),
           ),
         );
@@ -186,7 +186,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Download failed: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
@@ -239,7 +239,7 @@ class _ColoringBookLibraryScreenState extends State<ColoringBookLibraryScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('📋 Image URL copied to clipboard!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.successDeep,
         ),
       );
     }

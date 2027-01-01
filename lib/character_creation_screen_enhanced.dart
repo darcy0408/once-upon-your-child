@@ -397,7 +397,7 @@ class _CharacterCreationScreenEnhancedState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to open avatar picker: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
@@ -431,7 +431,7 @@ class _CharacterCreationScreenEnhancedState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to open Midjourney picker: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
@@ -663,7 +663,7 @@ class _CharacterCreationScreenEnhancedState
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
             content: Text('Please fill in all required fields'),
-            backgroundColor: Colors.orange),
+            backgroundColor: AppColors.warningDeep),
       );
       return;
     }
@@ -773,7 +773,7 @@ class _CharacterCreationScreenEnhancedState
           SnackBar(
             content: Text(
                 '${_nameController.text.trim()} was created successfully!'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.successDeep,
           ),
         );
         if (!mounted) return;
@@ -783,7 +783,7 @@ class _CharacterCreationScreenEnhancedState
           SnackBar(
             content: Text(
                 'Failed to create character. Server error: ${resp.statusCode}'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }
@@ -825,7 +825,7 @@ class _CharacterCreationScreenEnhancedState
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: AppColors.errorDeep,
       ),
     );
   }
@@ -1153,7 +1153,7 @@ class _CharacterCreationScreenEnhancedState
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(unlockMsg),
-                          backgroundColor: Colors.orange,
+                          backgroundColor: AppColors.warningDeep,
                           duration: const Duration(seconds: 3),
                         ),
                       );
@@ -1211,7 +1211,7 @@ class _CharacterCreationScreenEnhancedState
     messenger.showSnackBar(
       SnackBar(
         content: Text('${idea.catchPhrase} ${idea.supportAction}'),
-        backgroundColor: Colors.purple.shade300,
+        backgroundColor: Colors.purple.shade800,
         duration: const Duration(seconds: 3),
       ),
     );

@@ -95,7 +95,7 @@ class SubscriptionScreen extends StatelessWidget {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text('Premium subscription initiated!'),
-                            backgroundColor: Colors.green,
+                            backgroundColor: AppColors.successDeep,
                           ),
                         );
                         // Navigate to success screen or update UI

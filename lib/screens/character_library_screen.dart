@@ -139,7 +139,7 @@ class _CharacterLibraryScreenState extends State<CharacterLibraryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${character.name} deleted'),
-            backgroundColor: AppColors.success,
+            backgroundColor: AppColors.successDeep,
           ),
         );
         _loadCharacters(); // Reload the list
@@ -150,7 +150,7 @@ class _CharacterLibraryScreenState extends State<CharacterLibraryScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error deleting character: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }

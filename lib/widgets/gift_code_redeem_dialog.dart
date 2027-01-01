@@ -56,7 +56,7 @@ class _GiftCodeRedeemDialogState extends State<_GiftCodeRedeemDialog> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('🎉 Gift redeemed — enjoy Premium!'),
-          backgroundColor: AppColors.success,
+          backgroundColor: AppColors.successDeep,
         ),
       );
     } on GiftRedeemException catch (error) {
