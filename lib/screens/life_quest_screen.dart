@@ -17,6 +17,26 @@ import '../widgets/coping_practice_sheet.dart';
 import '../widgets/crisis_resources_panel.dart';
 import '../widgets/parent_sensitivity_interstitial.dart';
 
+/// Explorer quest id -> feeling creature file in
+/// `assets/images/feelings/explorer/` shown on the quest card.
+const Map<String, String> _explorerQuestFeelingArt = {
+  'wobbly_day': 'nervous',
+  'sorry_stuck': 'embarrassed',
+  'three_crowd': 'let_down',
+  'broken_thing': 'worried',
+  'not_fair': 'disappointed',
+  'sleepover': 'lonely',
+  'my_turn_talk': 'exposed',
+  'sibling_shine': 'hurt',
+  'lost_pet': 'sad',
+  'missing_grownup': 'gloomy',
+  'first_hard_thing': 'frustrated',
+  'ouch_that_hurt': 'hurt_mad',
+  'last_cookie': 'impatient',
+  'the_marble_run': 'bothered',
+  'the_loud_music': 'overwhelmed',
+};
+
 /// Quest ids that surface a calm crisis-resources panel at story start and
 /// story end. Originally the peer-mental-health-crisis quest (F-09 / MT-159);
 /// extended for the Adventurer "Standing On Your Own" tier-4 quests (MT-199)
@@ -731,6 +751,38 @@ class _LifeQuestScreenState extends State<LifeQuestScreen> {
     );
   }
 
+  /// Explorer (6-8) quest cards show the feeling creature that matches the
+  /// story instead of an emoji. Other bands, and any quest without a mapped
+  /// creature, keep the emoji; it is also the fallback if the asset fails.
+  Widget _buildQuestIcon(LifeQuestScenario quest) {
+    final emoji = Text(quest.emoji, style: const TextStyle(fontSize: 36));
+    final feeling = _explorerQuestFeelingArt[quest.id];
+    if (feeling == null ||
+        ageBandFromAge(widget.childAge) != AgeBand.explorer) {
+      return emoji;
+    }
+    // The art has transparent padding around the creature, so it is scaled
+    // up inside a soft light disc; the disc keeps dark creatures readable on
+    // the dark card.
+    return Container(
+      width: 68,
+      height: 68,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withAlpha(46),
+      ),
+      child: Transform.scale(
+        scale: 1.2,
+        child: Image.asset(
+          'assets/images/feelings/explorer/$feeling.webp',
+          fit: BoxFit.contain,
+          excludeFromSemantics: true,
+          errorBuilder: (_, __, ___) => Center(child: emoji),
+        ),
+      ),
+    );
+  }
+
   Widget _buildQuestCard(LifeQuestScenario quest, AgeBandThemeData band) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -750,7 +802,7 @@ class _LifeQuestScreenState extends State<LifeQuestScreen> {
             ),
             child: Row(
               children: [
-                Text(quest.emoji, style: const TextStyle(fontSize: 36)),
+                _buildQuestIcon(quest),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
