@@ -1339,7 +1339,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           const SnackBar(
             content: Text(
                 'Loading character details timed out. Using a default age for now.'),
-            backgroundColor: Colors.orange,
+            backgroundColor: AppColors.warningDeep,
           ),
         );
       }
@@ -1681,7 +1681,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
 
       _showSnackBar(
         '✨ Created ${pages.length} coloring ${pages.length == 1 ? "page" : "pages"}!',
-        backgroundColor: Colors.green,
+        backgroundColor: AppColors.successDeep,
         action: SnackBarAction(
           label: 'View',
           textColor: Colors.white,
@@ -1692,7 +1692,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       if (mounted) {
         _showSnackBar(
           'Coloring page request timed out. Please try again soon.',
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warningDeep,
         );
       }
     } catch (e) {
@@ -1725,7 +1725,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
 
   void _showSnackBar(
     String message, {
-    Color backgroundColor = Colors.red,
+    Color backgroundColor = AppColors.errorDeep,
     SnackBarAction? action,
   }) {
     ScaffoldMessenger.of(context).showSnackBar(
@@ -2008,7 +2008,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
       if (!mounted) return;
       _showSnackBar(
         'Thanks — a grown-up will review this.',
-        backgroundColor: Colors.green,
+        backgroundColor: AppColors.successDeep,
       );
     } catch (e) {
       debugPrint('⚠️ /report-story call failed: $e');
@@ -2052,7 +2052,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
           ? 'Could not reach our server — opened your email app instead.'
           : 'Could not reach our server. Email darcy@onceuponyourchild.app '
               'to report this content (address copied to clipboard).',
-      backgroundColor: Colors.orange,
+      backgroundColor: AppColors.warningDeep,
     );
   }
 
@@ -2422,7 +2422,7 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text('Story is safely tucked away in your Library!'),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.successDeep,
               ),
             );
           }
@@ -2883,14 +2883,14 @@ class _StoryResultScreenState extends ConsumerState<StoryResultScreen> {
         _feedbackController.clear();
         _showSnackBar(
           'Thanks for helping us improve stories!',
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.successDeep,
         );
       }
     } catch (e) {
       if (mounted) {
         _showSnackBar(
           'Could not save feedback right now. Please try again soon.',
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warningDeep,
         );
       }
     } finally {
@@ -6026,7 +6026,10 @@ class _ReportReasonDialogState extends State<_ReportReasonDialog> {
         ),
         ElevatedButton(
           onPressed: () => Navigator.pop(context, _controller.text.trim()),
-          style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.errorDeep,
+            foregroundColor: Colors.white,
+          ),
           child: const Text('Report'),
         ),
       ],

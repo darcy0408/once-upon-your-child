@@ -88,7 +88,7 @@ class _ColoringScreenState extends State<ColoringScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('✅ Coloring saved!'),
-          backgroundColor: Colors.green,
+          backgroundColor: AppColors.successDeep,
           duration: Duration(seconds: 2),
         ),
       );
@@ -146,7 +146,7 @@ class _ColoringScreenState extends State<ColoringScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error exporting: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }

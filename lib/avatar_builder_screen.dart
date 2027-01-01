@@ -8,6 +8,7 @@ import 'avatar_models.dart';
 import 'customizable_avatar_widget.dart';
 import 'custom_avatar_screen.dart';
 import 'services/progression_service.dart';
+import 'theme/app_theme.dart';
 
 class AvatarBuilderScreen extends StatefulWidget {
   final EnhancedCharacter? initialCharacter;
@@ -414,7 +415,7 @@ class _AvatarBuilderScreenState extends State<AvatarBuilderScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Unlock special colors at 15 stories!'),
-                  backgroundColor: Colors.orange,
+                  backgroundColor: AppColors.warningDeep,
                   duration: Duration(seconds: 3),
                 ),
               );

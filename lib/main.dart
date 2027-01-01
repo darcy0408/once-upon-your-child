@@ -15,6 +15,7 @@ import 'services/sentry_consent_gate.dart';
 import 'services/subscription_service.dart';
 import 'services/storage_migration.dart';
 import 'screens/times_up_screen.dart';
+import 'theme/app_theme.dart';
 
 Future<void> main() async {
   await SentryFlutter.init(
@@ -164,7 +165,7 @@ class _StoryWeaverAppState extends ConsumerState<StoryWeaverApp> {
           content: Text(
             '$remaining minutes left! Time to start wrapping up.',
           ),
-          backgroundColor: Colors.orange,
+          backgroundColor: AppColors.warningDeep,
           duration: const Duration(seconds: 5),
         ),
       );

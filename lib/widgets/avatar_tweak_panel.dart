@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../premium_upgrade_screen.dart';
 import '../services/api_service_manager.dart';
+import '../theme/app_theme.dart';
 import 'safe_asset_image.dart';
 
 /// Panel shown after a gallery avatar is selected, letting premium users
@@ -92,7 +93,7 @@ class _AvatarTweakPanelState extends State<AvatarTweakPanel> {
     if (result == null) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text("Oops — the magic wand slipped! Please try again. ✨"),
-        backgroundColor: Color(0xFFE53935),
+        backgroundColor: AppColors.errorDeep,
       ));
     }
   }

@@ -58,12 +58,14 @@ class AppButton extends StatelessWidget {
           onPressed: onPressed,
           style: OutlinedButton.styleFrom(
             minimumSize: const Size(double.infinity, 52),
-            foregroundColor: AppColors.primary,
+            // Gold, not brand purple: every surface this button sits on is
+            // dark, and purple on dark purple or navy could not be read.
+            foregroundColor: AppColors.gold,
             // See the note on the primary button below: without an explicit
             // disabled colour Flutter substitutes onSurface at 38%, which is
             // unreadable here.
-            disabledForegroundColor: AppColors.primary.withValues(alpha: 0.55),
-            side: const BorderSide(color: AppColors.primary, width: 2),
+            disabledForegroundColor: AppColors.gold.withValues(alpha: 0.55),
+            side: const BorderSide(color: AppColors.gold, width: 2),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),

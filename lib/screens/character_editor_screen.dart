@@ -87,7 +87,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please enter a name'),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
       return;
@@ -112,7 +112,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Character updated successfully!'),
-            backgroundColor: AppColors.success,
+            backgroundColor: AppColors.successDeep,
           ),
         );
         Navigator.pop(context, true); // Return true to indicate success
@@ -123,7 +123,7 @@ class _CharacterEditorScreenState extends State<CharacterEditorScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Failed to save: $e'),
-            backgroundColor: AppColors.error,
+            backgroundColor: AppColors.errorDeep,
           ),
         );
       }

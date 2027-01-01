@@ -1008,7 +1008,7 @@ class _PickAPathAdventureScreenState extends State<PickAPathAdventureScreen> {
           content: Text(_isYoung
               ? 'We could not tuck your story away. Try again!'
               : 'We could not save your story. Please try again.'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
     }

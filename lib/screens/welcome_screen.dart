@@ -1074,7 +1074,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
           content:
               Text('Couldn\'t save right now. Please check your connection and '
                   'tap your age again.'),
-          backgroundColor: AppColors.error,
+          backgroundColor: AppColors.errorDeep,
         ),
       );
       return;

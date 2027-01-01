@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'config/environment.dart';
 import 'services/api_service_manager.dart';
+import 'theme/app_theme.dart';
 
 class CharacterCreationScreen extends StatefulWidget {
   const CharacterCreationScreen({super.key});
@@ -69,18 +70,18 @@ class _CharacterCreationScreenState extends State<CharacterCreationScreen> {
 
       if (resp.statusCode == 201) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${_nameController.text.trim()} was created successfully!'), backgroundColor: Colors.green),
+          SnackBar(content: Text('${_nameController.text.trim()} was created successfully!'), backgroundColor: AppColors.successDeep),
         );
         Navigator.of(context).pop(true); // return true so caller can refresh
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create character. Server error: ${resp.statusCode}'), backgroundColor: Colors.red),
+          SnackBar(content: Text('Failed to create character. Server error: ${resp.statusCode}'), backgroundColor: AppColors.errorDeep),
         );
       }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('An error occurred: $e'), backgroundColor: Colors.red),
+        SnackBar(content: Text('An error occurred: $e'), backgroundColor: AppColors.errorDeep),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);

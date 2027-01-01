@@ -170,7 +170,9 @@ class _VoiceMicButtonState extends State<VoiceMicButton>
             key: ValueKey(_listening ? _lastHeard : widget.hint),
             style: TextStyle(
               fontSize: 12,
-              color: _listening ? Colors.deepPurple.shade700 : Colors.grey.shade600,
+              // Every screen this sits on is dark: the old deep purple and mid
+              // grey were close to invisible there.
+              color: _listening ? const Color(0xFFFFD54F) : Colors.white70,
               fontStyle: _lastHeard.isNotEmpty && _listening ? FontStyle.italic : FontStyle.normal,
             ),
             textAlign: TextAlign.center,

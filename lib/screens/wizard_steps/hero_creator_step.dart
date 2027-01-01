@@ -438,7 +438,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(
               hasSparkle ? '✨ Your avatar is ready!' : 'Your avatar is ready.'),
-          backgroundColor: const Color(0xFF4CAF50),
+          backgroundColor: AppColors.successDeep,
           duration: const Duration(seconds: 3),
         ));
       }
@@ -877,7 +877,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Could not load character: $e'),
-          backgroundColor: Colors.red,
+          backgroundColor: AppColors.errorDeep,
         ));
       }
     }
@@ -1185,7 +1185,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
         content: Text(isLocalBackendDown
             ? 'Avatar selected. Could not sync right now.'
             : 'Could not save character: $caughtError'),
-        backgroundColor: isLocalBackendDown ? AppColors.gold : AppColors.error,
+        backgroundColor: isLocalBackendDown ? AppColors.warningDeep : AppColors.errorDeep,
       ));
     }
     return backendOk || isLocalBackendDown;
@@ -1215,7 +1215,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Please select a core archetype to continue'),
-          backgroundColor: Color(0xFFFF6B6B),
+          backgroundColor: AppColors.errorDeep,
           behavior: SnackBarBehavior.floating,
         ));
         final keyContext = _briefCharacterKey.currentContext;
@@ -1235,7 +1235,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Please choose a look for your character first'),
-          backgroundColor: Color(0xFFFF6B6B),
+          backgroundColor: AppColors.errorDeep,
           behavior: SnackBarBehavior.floating,
         ));
       }
@@ -2897,7 +2897,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
       SnackBar(
         content: Text(message),
         backgroundColor:
-            success ? const Color(0xFF4CAF50) : const Color(0xFF6D4C41),
+            success ? AppColors.successDeep : const Color(0xFF6D4C41),
       ),
     );
   }
@@ -3148,7 +3148,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('✨ Custom avatar ready!'),
-        backgroundColor: Color(0xFF4CAF50),
+        backgroundColor: AppColors.successDeep,
       ),
     );
   }
@@ -3550,7 +3550,7 @@ class _HeroCreatorStepState extends State<HeroCreatorStep>
         }
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: const Text('What\'s your hero\'s name?'),
-          backgroundColor: const Color(0xFFFF6B6B),
+          backgroundColor: AppColors.errorDeep,
           behavior: SnackBarBehavior.floating,
           duration: const Duration(seconds: 2),
         ));

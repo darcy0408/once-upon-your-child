@@ -359,7 +359,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
     if (!widget.wizardData.isComplete) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Please complete all steps first!'),
-          backgroundColor: AppColors.warning));
+          backgroundColor: AppColors.warningDeep));
       return;
     }
     // Safety net: this is the single choke point every story-generation submit
@@ -1181,7 +1181,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
     if (!widget.wizardData.isComplete) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text('Please complete all steps first!'),
-          backgroundColor: AppColors.warning));
+          backgroundColor: AppColors.warningDeep));
       return;
     }
 
@@ -1973,7 +1973,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                     ArchetypeData.displayNameForStored(
                         data.selectedArchetypeId!, data.characterAge),
                     style: GoogleFonts.sourceSans3(
-                      color: band.accent.withValues(alpha: 0.6),
+                      color: band.accent.withValues(alpha: 0.85),
                       fontSize: 13,
                       fontStyle: FontStyle.italic,
                     ),
@@ -1995,7 +1995,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                   Text(
                     scenarioDesc,
                     style: GoogleFonts.sourceSans3(
-                      color: band.textOnDark.withValues(alpha: 0.45),
+                      color: band.textOnDark.withValues(alpha: 0.75),
                       fontSize: 13,
                       fontStyle: FontStyle.italic,
                     ),
@@ -2018,7 +2018,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
                 Text(
                   '${_storyTypeLabel(data, band)} · ${_lengthLabelForBand(data.storyLength, band)}',
                   style: GoogleFonts.sourceSans3(
-                    color: band.textOnDark.withValues(alpha: 0.45),
+                    color: band.textOnDark.withValues(alpha: 0.75),
                     fontSize: 13,
                     fontStyle: FontStyle.italic,
                   ),
@@ -2312,7 +2312,7 @@ class _MagicReviewStepState extends ConsumerState<MagicReviewStep> {
               'Your story, your way',
               textAlign: TextAlign.center,
               style: GoogleFonts.bitter(
-                color: Colors.white38,
+                color: Colors.white70,
                 fontSize: 13,
                 fontStyle: FontStyle.italic,
               ),
@@ -2900,12 +2900,12 @@ class _PitchRow extends StatelessWidget {
     final row = Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(icon, color: Colors.white38, size: 16),
+        Icon(icon, color: Colors.white70, size: 16),
         const SizedBox(width: 8),
         Text(
           '$label: ',
           style: GoogleFonts.sourceSans3(
-              color: Colors.white38, fontSize: 12, fontWeight: FontWeight.w600),
+              color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w600),
         ),
         if (leadingWidget != null) ...[
           leadingWidget!,
